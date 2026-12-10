@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan du projet RC Kart</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f4ef; --surface:#ffffff; --surface-2:#efece4; --ink:#1d1b26; --muted:#5f5a6b;
+  --line:#ddd8cc; --accent:#e4572e; --accent-2:#2a7f62; --accent-3:#3b5bdb; --gold:#c9900c;
+  --code-bg:#1d1b26; --code-ink:#f1eee6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14131a; --surface:#1d1c25; --surface-2:#262532; --ink:#ece9f2; --muted:#a29db0;
+    --line:#34323f; --accent:#ff7a50; --accent-2:#4cc497; --accent-3:#7c95ff; --gold:#f2c14e;
+    --code-bg:#0d0c12; --code-ink:#ece9f2;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14131a; --surface:#1d1c25; --surface-2:#262532; --ink:#ece9f2; --muted:#a29db0;
+  --line:#34323f; --accent:#ff7a50; --accent-2:#4cc497; --accent-3:#7c95ff; --gold:#f2c14e;
+  --code-bg:#0d0c12; --code-ink:#ece9f2;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px}
+header.hero{padding:56px 0 32px;border-bottom:4px solid var(--ink)}
+.pixel{font-family:"Press Start 2P",monospace;letter-spacing:.5px}
+h1{font-size:clamp(20px,4.2vw,34px);line-height:1.4;margin:0 0 16px}
+h1 .hl{color:var(--accent)}
+.lede{font-size:18px;color:var(--muted);max-width:680px;margin:0}
+nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+nav.toc a{font-size:13px;font-weight:600;text-decoration:none;color:var(--ink);background:var(--surface);border:2px solid var(--ink);padding:6px 10px;box-shadow:3px 3px 0 var(--ink)}
+nav.toc a:hover{transform:translate(1px,1px);box-shadow:2px 2px 0 var(--ink)}
+section{padding:40px 0;border-bottom:1px solid var(--line)}
+h2{font-family:"Press Start 2P",monospace;font-size:15px;line-height:1.6;margin:0 0 20px;display:flex;align-items:center;gap:12px}
+h2 .n{background:var(--accent);color:#fff;padding:6px 8px;font-size:12px}
+h3{font-size:18px;margin:24px 0 8px}
+p{margin:0 0 12px}
+.muted{color:var(--muted)}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:var(--surface);border:2px solid var(--ink);padding:18px;box-shadow:5px 5px 0 var(--ink);min-width:0}
+.card h3{margin-top:0;font-size:16px}
+.card .tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;margin-bottom:10px;color:#fff}
+.t1{background:var(--accent)} .t2{background:var(--accent-3)} .t3{background:var(--accent-2)} .t4{background:var(--gold);color:#1d1b26!important}
+.card ul{margin:0;padding-left:18px}
+.card li{margin-bottom:4px}
+code,pre{font-family:"JetBrains Mono",monospace;font-size:13.5px}
+:not(pre)>code{background:var(--surface-2);padding:1px 6px;border-radius:3px}
+pre{background:var(--code-bg);color:var(--code-ink);padding:16px;overflow-x:auto;border-left:4px solid var(--accent);margin:12px 0;line-height:1.5}
+.tablewrap{overflow-x:auto;border:2px solid var(--ink);background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:560px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--surface-2);font-size:13px;text-transform:uppercase;letter-spacing:.4px}
+tr:last-child td{border-bottom:none}
+.callout{background:var(--surface);border-left:6px solid var(--accent-2);padding:14px 16px;margin:16px 0}
+.callout.warn{border-left-color:var(--accent)}
+.callout strong{display:block;margin-bottom:4px}
+/* Diagramme de flux */
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:10px;margin:16px 0}
+.node{flex:1 1 160px;background:var(--surface);border:2px solid var(--ink);padding:12px;text-align:center}
+.node b{display:block;font-size:14px}
+.node span{font-size:12.5px;color:var(--muted)}
+.arrow{align-self:center;font-weight:700;color:var(--accent);font-size:20px}
+@media (max-width:640px){.arrow{transform:rotate(90deg);width:100%;text-align:center}}
+/* Timeline */
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{position:relative;padding:0 0 18px 48px}
+.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:0;width:32px;height:32px;display:grid;place-items:center;background:var(--ink);color:var(--bg);font-family:"Press Start 2P",monospace;font-size:11px}
+.steps li::after{content:"";position:absolute;left:15px;top:34px;bottom:2px;width:2px;background:var(--line)}
+.steps li:last-child::after{display:none}
+.coin{display:inline-block;width:14px;height:14px;background:var(--gold);border:2px solid var(--ink);border-radius:50%;vertical-align:-2px;margin-right:6px}
+footer{padding:32px 0 56px;color:var(--muted);font-size:14px}
+.theme-btn{position:fixed;top:12px;right:12px;font:600 12px Inter,sans-serif;background:var(--surface);color:var(--ink);border:2px solid var(--ink);padding:6px 10px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+</style>
+</head>
+<body>
+<button class="theme-btn" id="themeBtn" aria-label="Changer le thème">☀ / ☾</button>
+
+<header class="hero">
+  <div class="wrap">
+    <h1 class="pixel">RC <span class="hl">Kart</span> Cam</h1>
+    <p class="lede">Plan du projet : une voiture téléguidée rapide qui envoie son point de vue au téléphone, qu'on pilote depuis ce même téléphone, avec un kart en pixel art vu de derrière et des pièces à ramasser.</p>
+    <nav class="toc">
+      <a href="#vision">Vision</a><a href="#archi">Architecture</a><a href="#volets">Les volets</a>
+      <a href="#vitesse">Optimiser la latence</a><a href="#pieces">Les pièces</a>
+      <a href="#outils">Logiciels</a><a href="#fichiers">Quel fichier pour quoi</a>
+      <a href="#git">Git &amp; branches</a><a href="#feuille">Feuille de route</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section id="vision">
+  <h2><span class="n">01</span> La vision</h2>
+  <div class="grid">
+    <div class="card"><span class="tag t1">VOLET 1 · Caméra</span><h3>Voir le POV de la voiture</h3><p class="muted">ESP32-S3-CAM sur la voiture, flux vidéo vers le téléphone avec le moins de délai possible, puisque la voiture va vite.</p></div>
+    <div class="card"><span class="tag t2">VOLET 1b · Overlay</span><h3>Kart en pixel art</h3><p class="muted">Un sprite de kart vu de derrière, dessiné par-dessus la vidéo, qui réagit à la direction et aux gaz.</p></div>
+    <div class="card"><span class="tag t3">VOLET 2 · Contrôle</span><h3>Piloter avec le téléphone</h3><p class="muted">Commandes tactiles (ou inclinaison du téléphone) envoyées à l'ESP32, qui pilote l'ESC et le servo de direction.</p></div>
+    <div class="card"><span class="tag t4">VOLET 3 · Jeu</span><h3><span class="coin"></span>Pièces au sol</h3><p class="muted">Une carte virtuelle où apparaissent des pièces à ramasser. Possible avec la bonne approche (voir plus bas).</p></div>
+  </div>
+</section>
+
+<section id="archi">
+  <h2><span class="n">02</span> Architecture</h2>
+  <p>L'idée clé : <strong>l'ESP32 fait le minimum</strong> (capturer, envoyer, recevoir les commandes, piloter les moteurs). <strong>Le téléphone fait le reste</strong> (affichage, overlay, logique de jeu), parce qu'il est des dizaines de fois plus puissant.</p>
+  <div class="flow">
+    <div class="node"><b>Caméra OV2640/OV5640</b><span>encode en JPEG elle-même</span></div>
+    <div class="arrow">→</div>
+    <div class="node"><b>ESP32-S3</b><span>Wi-Fi en point d'accès<br>serveur web + WebSocket</span></div>
+    <div class="arrow">⇄</div>
+    <div class="node"><b>Téléphone</b><span>navigateur : vidéo + overlay canvas + manette tactile</span></div>
+  </div>
+  <div class="flow">
+    <div class="node"><b>Téléphone</b><span>commande binaire 6 octets, 50×/s</span></div>
+    <div class="arrow">→</div>
+    <div class="node"><b>ESP32-S3</b><span>failsafe 250 ms<br>PWM 50 Hz</span></div>
+    <div class="arrow">→</div>
+    <div class="node"><b>ESC + servo</b><span>gaz et direction</span></div>
+  </div>
+  <div class="callout"><strong>Pourquoi une web app plutôt qu'une app Android/iOS ?</strong>Rien à installer, fonctionne sur tous les téléphones, se développe sur Windows comme sur Linux, et l'ESP32 peut la servir lui-même : on se connecte au Wi-Fi de la voiture et on ouvre <code>http://192.168.4.1</code>. Si un jour on a besoin d'UDP brut (impossible dans un navigateur), on passera à Flutter.</div>
+</section>
+
+<section id="volets">
+  <h2><span class="n">03</span> Les volets en détail</h2>
+
+  <h3>Volet 1 — Caméra (branche <code>camera</code>, en premier)</h3>
+  <ul>
+    <li>Identifier exactement la carte (Freenove, XIAO ESP32S3 Sense, générique…) et son brochage caméra.</li>
+    <li>Premier flux : serveur HTTP MJPEG sur l'ESP32, affiché dans le navigateur du téléphone.</li>
+    <li>Mesurer la latence (filmer un chronomètre et l'écran du téléphone côte à côte).</li>
+    <li>Passer aux images JPEG envoyées par WebSocket binaire et comparer.</li>
+    <li>Régler résolution / qualité / fréquence pour le meilleur compromis.</li>
+  </ul>
+
+  <h3>Volet 1b — Overlay pixel art (branche <code>overlay</code>)</h3>
+  <ul>
+    <li>Dessiner le kart dans Aseprite/LibreSprite : spritesheet (tout droit, virage gauche/droite, freinage, boost).</li>
+    <li>Dans la web app : <code>&lt;canvas&gt;</code> avec <code>imageSmoothingEnabled = false</code> pour garder des pixels nets.</li>
+    <li>Chaque image : dessiner la vidéo, puis le sprite choisi selon la commande de direction.</li>
+  </ul>
+
+  <h3>Volet 2 — Contrôle (branche <code>controle</code>)</h3>
+  <ul>
+    <li>Câblage : signal ESC et servo sur deux GPIO libres, masse commune, 5 V via le BEC.</li>
+    <li>PWM 50 Hz, 1000–2000 µs (1500 µs = neutre), avec calibration des limites.</li>
+    <li>Interface : joystick tactile ou inclinaison (gyroscope du téléphone).</li>
+    <li>Failsafe : plus de commande depuis 250 ms → neutre. À tester roues en l'air.</li>
+  </ul>
+
+  <h3>Volet 3 — Pièces (branche <code>jeu-pieces</code>)</h3>
+  <p class="muted">Voir la section dédiée plus bas.</p>
+</section>
+
+<section id="vitesse">
+  <h2><span class="n">04</span> Optimiser la transmission</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Levier</th><th>Réglage conseillé</th><th>Pourquoi</th></tr></thead>
+    <tbody>
+      <tr><td>Réseau</td><td>ESP32 en <b>SoftAP</b>, canal fixe</td><td>Lien direct, pas de routeur intermédiaire</td></tr>
+      <tr><td>Économie d'énergie Wi-Fi</td><td><code>esp_wifi_set_ps(WIFI_PS_NONE)</code></td><td>Évite des pics de latence de ~100 ms</td></tr>
+      <tr><td>Résolution</td><td>Commencer en QVGA 320×240</td><td>Images petites = envoi rapide. Le pixel art s'y prête bien</td></tr>
+      <tr><td>Qualité JPEG</td><td>12 à 20</td><td>Plus le chiffre est haut, plus l'image est légère</td></tr>
+      <tr><td>Tampons caméra</td><td><code>fb_count = 2</code>, <code>CAMERA_GRAB_LATEST</code></td><td>On envoie toujours l'image la plus récente</td></tr>
+      <tr><td>Transport vidéo</td><td>MJPEG HTTP → WebSocket binaire</td><td>Moins de mise en tampon côté navigateur</td></tr>
+      <tr><td>Commandes</td><td>6 octets binaires, 50 Hz, <code>TCP_NODELAY</code></td><td>Paquets minuscules, envoyés sans attendre</td></tr>
+      <tr><td>Images en retard</td><td>Les jeter plutôt que les mettre en file</td><td>Mieux vaut sauter une image que voir le passé</td></tr>
+    </tbody>
+  </table></div>
+  <pre>// Exemple de paquet de commande (6 octets)
+struct __attribute__((packed)) Commande {
+  uint16_t seq;        // numéro de séquence (détecter les vieux paquets)
+  int8_t   gaz;        // -100..100
+  int8_t   direction;  // -100..100
+  uint8_t  boutons;    // bits : frein, boost, klaxon...
+  uint8_t  crc;        // contrôle simple
+};</pre>
+</section>
+
+<section id="pieces">
+  <h2><span class="n">05</span> Les pièces : faisable, avec la bonne approche</h2>
+  <p>Faire reconnaître le sol et construire une carte par l'ESP32 seul (SLAM visuel) est trop lourd. Mais on n'en a pas besoin :</p>
+  <ol class="steps">
+    <li><b>Sol plat + caméra fixe = pas besoin de « voir » le sol.</b> Une seule calibration (homographie) suffit pour savoir où dessiner un objet posé au sol à X cm devant la voiture.</li>
+    <li><b>Position estimée par odométrie.</b> Commandes envoyées + une petite IMU (MPU6050 ou BNO085) + idéalement un capteur de roue. Le téléphone tient une carte 2D virtuelle.</li>
+    <li><b>Ton idée « explorer puis jouer ».</b> On roule librement, on enregistre la trajectoire : c'est la zone jouable. Ensuite, les pièces apparaissent au hasard sur des endroits déjà visités.</li>
+    <li><b>Si ça dérive trop :</b> quelques marqueurs ArUco imprimés au sol ou aux murs, détectés côté téléphone (OpenCV.js), pour recaler la position.</li>
+  </ol>
+</section>
+
+<section id="outils">
+  <h2><span class="n">06</span> Logiciels (tous compatibles Windows + Linux)</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Outil</th><th>Rôle</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td><b>VS Code</b></td><td>Éditeur unique pour tout</td><td>Extensions : PlatformIO IDE, Live Server, Markdown</td></tr>
+      <tr><td><b>PlatformIO</b></td><td>Compiler / téléverser le firmware ESP32</td><td>Le même <code>platformio.ini</code> marche sur les deux PC. Sous Linux : règles udev + groupe <code>dialout</code></td></tr>
+      <tr><td><b>Git + GitHub</b></td><td>Synchroniser les deux ordinateurs</td><td>Extension Git intégrée à VS Code, ou GitHub Desktop (Windows) / ligne de commande</td></tr>
+      <tr><td><b>Chrome / Firefox</b></td><td>Tester la web app</td><td>Outils développeur + mode « appareil mobile »</td></tr>
+      <tr><td><b>Aseprite</b> ou <b>LibreSprite</b></td><td>Pixel art</td><td>Aseprite (payant, ~20 $) ou LibreSprite (gratuit). Piskel en ligne pour dépanner</td></tr>
+      <tr><td><b>Python 3</b></td><td>Petits outils</td><td>Tests de latence, conversion d'images, calibration</td></tr>
+      <tr><td><b>KiCad</b> (optionnel)</td><td>Schéma de câblage</td><td>Seulement si le câblage devient complexe</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="fichiers">
+  <h2><span class="n">07</span> Quel fichier pour quel travail</h2>
+  <pre>Cam_pour_Voiture_teleguidee_et_jeux/
+├── README.md            présentation du projet
+├── CLAUDE.md            mémoire du projet (décisions, journal)
+├── firmware/            code ESP32-S3 (PlatformIO)
+│   ├── platformio.ini   carte, bibliothèques, options
+│   ├── src/main.cpp     point d'entrée
+│   ├── src/camera.cpp   capture et envoi vidéo
+│   ├── src/reseau.cpp   Wi-Fi, serveur web, WebSocket
+│   ├── src/moteurs.cpp  PWM ESC / servo + failsafe
+│   ├── include/*.h      déclarations + config.h (broches, réglages)
+│   └── data/            fichiers web copiés dans la mémoire flash
+├── app/                 web app du téléphone
+│   ├── index.html
+│   ├── css/style.css
+│   └── js/  video.js · controle.js · overlay.js · jeu.js
+├── assets/
+│   ├── sources/*.aseprite   fichiers de travail pixel art
+│   └── export/*.png         spritesheets exportés
+├── docs/                plan-projet.html, mesures, notes
+├── hardware/            brochage, câblage, liste de pièces
+└── tools/               scripts Python</pre>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Type de fichier</th><th>Où</th><th>Pour quoi faire</th></tr></thead>
+    <tbody>
+      <tr><td><code>.cpp</code> / <code>.h</code></td><td>firmware/</td><td>Tout ce qui tourne sur l'ESP32 (C++ avec le framework Arduino)</td></tr>
+      <tr><td><code>platformio.ini</code></td><td>firmware/</td><td>Choix de la carte, PSRAM, bibliothèques, vitesse du port série</td></tr>
+      <tr><td><code>.html</code> / <code>.css</code> / <code>.js</code></td><td>app/</td><td>Interface du téléphone : vidéo, overlay, manette, jeu</td></tr>
+      <tr><td><code>.aseprite</code> → <code>.png</code></td><td>assets/</td><td>Dessiner, puis exporter en spritesheet pour la web app</td></tr>
+      <tr><td><code>.md</code></td><td>racine, docs/</td><td>Notes, procédures, résultats de tests (lisible sur GitHub)</td></tr>
+      <tr><td><code>.py</code></td><td>tools/</td><td>Outils de test et de conversion sur le PC</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="git">
+  <h2><span class="n">08</span> Git, branches et deux ordinateurs</h2>
+  <div class="grid">
+    <div class="card"><h3>Branches</h3><ul>
+      <li><code>main</code> : toujours fonctionnel + docs</li>
+      <li><code>camera</code> : flux vidéo</li>
+      <li><code>overlay</code> : pixel art</li>
+      <li><code>controle</code> : pilotage</li>
+      <li><code>jeu-pieces</code> : pièces</li>
+    </ul></div>
+    <div class="card"><h3>Routine sur chaque PC</h3><ul>
+      <li>En arrivant : <code>git pull</code></li>
+      <li>Petits commits clairs, souvent</li>
+      <li>En partant : <code>git push</code></li>
+      <li>Une branche qui marche → fusion dans <code>main</code></li>
+    </ul></div>
+    <div class="card"><h3>Pièges Windows/Linux</h3><ul>
+      <li>Fins de ligne forcées en LF (<code>.gitattributes</code>)</li>
+      <li>Port série : <code>COM3</code> sous Windows, <code>/dev/ttyACM0</code> sous Linux → laisser PlatformIO détecter</li>
+      <li>Ne jamais versionner <code>.pio/</code></li>
+    </ul></div>
+  </div>
+  <pre>git checkout main && git pull
+git checkout -b camera        # une seule fois, pour créer la branche
+git push -u origin camera
+# ... travail ...
+git add . && git commit -m "camera: premier flux MJPEG"
+git push</pre>
+</section>
+
+<section id="feuille">
+  <h2><span class="n">09</span> Feuille de route</h2>
+  <ol class="steps">
+    <li><b>Préparation</b> — identifier la carte, la caméra, l'ESC et le servo ; installer VS Code + PlatformIO sur les deux PC.</li>
+    <li><b>Caméra : premier flux</b> — exemple de serveur MJPEG, image visible sur le téléphone.</li>
+    <li><b>Caméra : optimisation</b> — SoftAP, mesures de latence, WebSocket, réglages.</li>
+    <li><b>Web app servie par l'ESP32</b> — LittleFS, plein écran, canvas.</li>
+    <li><b>Overlay pixel art</b> — sprites du kart, animation selon la direction.</li>
+    <li><b>Contrôle</b> — câblage, PWM, failsafe, manette tactile.</li>
+    <li><b>Jeu</b> — IMU, carte virtuelle, mode exploration, pièces, score.</li>
+  </ol>
+</section>
+
+</main>
+
+<footer><div class="wrap">Projet démarré le 10 décembre 2026 · Dépôt : <a href="https://github.com/ouicmoijim/Cam_pour_Voiture_teleguidee_et_jeux">github.com/ouicmoijim/Cam_pour_Voiture_teleguidee_et_jeux</a></div></footer>
+
+<script>
+(function(){
+  var root=document.documentElement, btn=document.getElementById('themeBtn');
+  try{var t=localStorage.getItem('theme'); if(t) root.setAttribute('data-theme',t);}catch(e){}
+  btn.addEventListener('click',function(){
+    var cur=root.getAttribute('data-theme') || (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+    var next=cur==='dark'?'light':'dark';
+    root.setAttribute('data-theme',next);
+    try{localStorage.setItem('theme',next);}catch(e){}
+  });
+})();
+</script>
+</body>
+</html>
