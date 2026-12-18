@@ -29,13 +29,17 @@ et, plus tard, des **pièces virtuelles à ramasser** sur le sol.
   - Étape 2 : images JPEG en **WebSocket binaire** (moins de mise en tampon que MJPEG HTTP,
     même canal que le contrôle possible). Mesurer la latence à chaque étape.
   - Option avancée si nécessaire : UDP + app native (le navigateur ne fait pas d'UDP brut).
-- **Overlay** : ~~sur le téléphone~~ → **révisé le 2026-12-18 : tout est rendu SUR l'ESP32**
-  (demande de l'utilisateur). Pipeline : capture **RGB565** QVGA → détection du sol +
-  odométrie visuelle (cœur 0) → sprites + effets + HUD dessinés dans le tampon caméra
-  (cœur 1) → réencodage JPEG logiciel (`fmt2jpg_cb`, pas d'encodeur matériel sur le S3)
-  → MJPEG port 81. Code : `firmware/` (voir `firmware/README.md` pour la carte des modules).
-  Sprites = suites de PNG converties en `.spr` par `tools/png2spr.py` (pas de décodeur PNG
-  embarqué). Placeholders procéduraux si un `.spr` manque.
+- **Overlay / jeu** : révisé le 2026-12-18. Une version « tout sur l'ESP32 » a été écrite
+  (commit `0016fc4`, gardée comme référence) puis **abandonnée pour la latence** : dessiner sur
+  l'image impose capture RGB565 + réencodage JPEG logiciel (pas d'encodeur matériel sur le S3),
+  soit +20-40 ms et QVGA max. **Décision actuelle : l'ESP32 envoie le JPEG du capteur tel quel
+  (WebSocket binaire `/ws`, en-tête 16 octets, `firmware/src/net/Protocol.h`) et TOUT le jeu
+  tourne dans le navigateur** (`app/`, JS modules sans dépendance) : détection du sol,
+  odométrie visuelle (modèle sans glissement latéral, pivot à l'essieu arrière), sprites PNG
+  (`app/sprites/manifest.json`), jeu, effets WebGL en un seul shader, HUD canvas.
+  Réglages : `app/js/config.js` et `firmware/include/Config.h`.
+- **Connexion** : Wi-Fi SoftAP (pas BT : le S3 n'a que le BLE, débit trop faible, et pas de
+  Web Bluetooth sur iPhone). Marche sans Internet.
 - **App téléphone** : **web app (HTML/JS/Canvas)** servie par l'ESP32 lui-même (LittleFS)
   → on ouvre `http://192.168.4.1` dans le navigateur, rien à installer, marche Android/iPhone.
   Plein écran / PWA. Option future : Flutter si on a besoin d'UDP.
@@ -82,10 +86,18 @@ Fins de ligne normalisées en LF via `.gitattributes`. Toujours `git pull` en ar
   Voiture (ESC/servo) : modèle encore inconnu.
 - Ne pas mettre XCLK à 16 MHz : le pilote passerait en EDMA→PSRAM et on dessine dans les
   tampons caméra (problème de cohérence de cache).
-- Le code n'a pas encore été compilé (pas de PlatformIO sur le PC Windows au 2026-12-18).
+- PlatformIO installé sur le PC Windows (`pip install --user platformio`, exécutable dans
+  `%APPDATA%\Python\Python314\Scripts\pio.exe`, pas dans le PATH du bash).
+- Test de la web app sans matériel : `python -m http.server 8123 --directory app` → source
+  démo (sol synthétique). Le volet navigateur masqué ralentit rAF/timers : tester la logique
+  en appelant les modules à la main avec une horloge simulée.
+- `Mes_revisions-commun-methode/` = dossier perso de méthode : **jamais commité/poussé** (.gitignore).
 - Sécurité : voiture rapide → failsafe testé roues en l'air avant tout essai au sol.
 
 ## Journal
 - 2026-12-10 : création du projet, notes initiales, plan d'organisation (docs/plan-projet.html), README.
-- 2026-12-18 : firmware AR complet écrit (sol, odométrie, sprites, jeu, 3 effets, HUD,
-  stream, API) + `tools/png2spr.py`. Non compilé, non testé sur la carte.
+- 2026-12-18 : firmware AR complet écrit (référence `0016fc4`), puis architecture révisée :
+  firmware allégé (vidéo seule) + jeu complet dans `app/`. Firmware compilé, LittleFS OK,
+  web app testée en démo (sol 71 %, vision 2,3 ms/image, course complète simulée, 3 effets).
+  Odométrie : distance ~90 %, virages suivis ; à valider sur vrai sol. Document de
+  présentation `docs/presentation-projet.html` (à tenir à jour avec le README).

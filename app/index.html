@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#0f0a1a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="manifest.webmanifest">
+  <title>KartCam</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- calque 1 : vidéo + objets + effets (WebGL) ; calque 2 : HUD -->
+  <canvas id="fx"></canvas>
+  <canvas id="hud"></canvas>
+
+  <!-- boutons tactiles (aussi cliquables à la souris) -->
+  <div id="touch">
+    <button data-action="start" class="big go">START</button>
+    <button data-action="item" class="big item">OBJET</button>
+  </div>
+  <div id="topbar">
+    <button data-action="menu" title="Réglages">MENU</button>
+    <button data-action="fullscreen" title="Plein écran (F)">PLEIN ÉCRAN</button>
+    <button data-action="debug" id="btn-debug" title="Vue du sol détecté (D)">SOL</button>
+  </div>
+
+  <aside id="panel">
+    <h2>Réglages</h2>
+    <label>Source vidéo
+      <select id="src">
+        <option value="esp">ESP32 (voiture)</option>
+        <option value="webcam">Webcam / caméra du téléphone</option>
+        <option value="demo">Démo (sol synthétique)</option>
+      </select>
+    </label>
+    <fieldset>
+      <legend>Caméra ESP32</legend>
+      <label>Taille <select id="cam-size">
+        <option value="0">320×240</option><option value="1">480×320</option>
+        <option value="2" selected>640×480</option><option value="3">800×600</option>
+      </select></label>
+      <label>Qualité JPEG (petit = meilleur, plus lourd) <input id="cam-q" type="number" min="4" max="63" value="12"></label>
+      <button id="cam-apply">Appliquer</button>
+    </fieldset>
+    <fieldset>
+      <legend>Calibration (sol plat)</legend>
+      <label>Hauteur caméra (cm) <input id="cam-h" type="number" step="0.5" min="2" max="40"></label>
+      <label>Inclinaison vers le bas (°) <input id="cam-p" type="number" step="0.5" min="0" max="60"></label>
+      <label>Champ horizontal (°) <input id="cam-f" type="number" step="1" min="30" max="160"></label>
+      <label>Lacet du support (°, + = tournée à droite) <input id="cam-y" type="number" step="0.1" min="-15" max="15"></label>
+      <button id="reset-ground">Réapprendre le sol</button>
+    </fieldset>
+    <label>Cadrage <select id="fit"><option value="contain">Image entière</option><option value="cover">Remplir l'écran</option></select></label>
+    <label class="row"><input id="sim" type="checkbox"> Mouvement simulé (test sans odométrie)</label>
+    <p class="keys">Clavier : Entrée = start · Espace = objet · 1 / 2 / 3 = glitch / vague / vitesse · D = sol · F = plein écran</p>
+    <p id="status"></p>
+  </aside>
+  <div id="toast" hidden></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

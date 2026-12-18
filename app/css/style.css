@@ -1,0 +1,36 @@
+/* KartCam — mise en page plein écran, téléphone et PC */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #0f0a1a; color: #e3e6eb; overflow: hidden;
+  font-family: system-ui, "Segoe UI", sans-serif; touch-action: none; user-select: none; -webkit-user-select: none; }
+canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+#fx { image-rendering: pixelated; }
+#hud { pointer-events: none; }
+
+button { font: 800 13px system-ui, sans-serif; letter-spacing: .04em; color: #fff; background: rgba(20,12,40,.7);
+  border: 2px solid rgba(255,255,255,.75); border-radius: 10px; padding: 8px 12px; cursor: pointer; }
+button:active, button.on { background: #1e5aff; }
+
+#topbar { position: fixed; left: calc(8px + env(safe-area-inset-left)); top: 50%; transform: translateY(-50%);
+  display: flex; flex-direction: column; gap: 6px; opacity: .75; }
+#topbar button { padding: 6px 8px; font-size: 11px; }
+#touch { position: fixed; bottom: calc(14px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
+  display: flex; gap: 14px; }
+#touch .big { min-width: 96px; padding: 14px 18px; font-size: 16px; border-width: 3px; border-radius: 16px; }
+#touch .go { background: rgba(60,220,60,.55); }
+#touch .item { background: rgba(255,140,0,.55); }
+
+#panel { position: fixed; top: 0; right: 0; bottom: 0; width: min(340px, 92vw); padding: 16px; overflow-y: auto;
+  background: rgba(23,26,33,.96); border-left: 1px solid #2c323d; transform: translateX(105%); transition: transform .2s;
+  user-select: text; touch-action: pan-y; }
+#panel.open { transform: none; }
+#panel h2 { margin: 0 0 10px; font-size: 18px; color: #6cb6ff; }
+#panel label { display: block; margin: 8px 0; font-size: 13px; color: #9aa4b2; }
+#panel label.row { display: flex; gap: 8px; align-items: center; }
+#panel select, #panel input[type=number] { display: block; width: 100%; margin-top: 4px; padding: 6px; background: #1e222b;
+  color: #e3e6eb; border: 1px solid #2c323d; border-radius: 6px; font-size: 14px; }
+#panel fieldset { border: 1px solid #2c323d; border-radius: 8px; margin: 10px 0; }
+#panel legend { color: #d2a8ff; font-size: 13px; }
+#panel .keys { font-size: 12px; color: #9aa4b2; }
+#status { font: 12px ui-monospace, Consolas, monospace; color: #7ee787; word-break: break-word; }
+#toast { position: fixed; left: 50%; top: 40%; transform: translateX(-50%); background: rgba(240,40,50,.9); color: #fff;
+  padding: 10px 16px; border-radius: 10px; font-weight: 700; max-width: 90vw; text-align: center; }

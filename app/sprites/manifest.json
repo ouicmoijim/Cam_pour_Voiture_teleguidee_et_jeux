@@ -1,0 +1,8 @@
+{
+  "_aide": "Une entrée par animation. Mettre les PNG dans app/sprites/<nom>/ puis décommenter (retirer le _ devant le nom). Sans PNG, un placeholder de test est dessiné automatiquement.",
+  "_coin":      { "frames": ["coin/1.png", "coin/2.png", "coin/3.png", "coin/4.png"], "ms": 110, "loop": true, "anchor": "bottom" },
+  "_itembox":   { "frames": ["itembox/1.png", "itembox/2.png", "itembox/3.png"], "ms": 140, "loop": true, "anchor": "bottom" },
+  "_hazard":    { "frames": ["hazard/1.png", "hazard/2.png", "hazard/3.png"], "ms": 120, "loop": true, "anchor": "bottom" },
+  "_glitchbug": { "frames": ["glitchbug/1.png", "glitchbug/2.png", "glitchbug/3.png"], "ms": 90, "loop": true, "pingpong": true, "anchor": "bottom" },
+  "_boostpad":  { "frames": ["boostpad/1.png", "boostpad/2.png", "boostpad/3.png"], "ms": 100, "loop": true, "anchor": "center" }
+}

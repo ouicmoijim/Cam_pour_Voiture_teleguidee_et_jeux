@@ -1,72 +1,51 @@
-# 🏎️ RC Kart Cam — Caméra sur voiture téléguidée et jeux
+# KartCam — Caméra sur voiture téléguidée et jeu en réalité augmentée
 
-Une voiture téléguidée rapide équipée d'un **ESP32-S3-CAM** :
+Une voiture téléguidée équipée d'un **ESP32-S3 + caméra OV5640** :
 
-- 📹 **Vue POV en direct** sur le téléphone, avec la plus faible latence possible
-- 🎮 **Pilotage depuis le téléphone** (manette tactile ou inclinaison)
-- 👾 **Overlay pixel art** : un kart vu de derrière, dessiné par-dessus la vidéo
-- 🪙 **Pièces virtuelles** à ramasser au sol (à venir)
+- **Vue POV en direct** sur le téléphone (ou un PC), avec la plus faible latence possible
+- **Jeu façon kart en réalité augmentée** : pièces, boîtes à objets, pièges et plaques turbo
+  posés sur le vrai sol, interface arcade, effets glitch / vague / vitesse
+- **Pilotage depuis le téléphone** (à venir, branche `controle`)
 
-> Le plan complet (architecture, choix techniques, organisation) est dans
-> [`docs/plan-projet.html`](docs/plan-projet.html) — à ouvrir dans un navigateur.
+> **Présentation complète et à jour** : [`docs/presentation-projet.html`](docs/presentation-projet.html)
+> (à ouvrir dans un navigateur, fonctionne hors ligne). Ancien plan : [`docs/plan-projet.html`](docs/plan-projet.html).
 
 ## Comment ça marche
 
 ```
-Caméra ──JPEG──▶ ESP32-S3 ══ Wi-Fi direct (point d'accès) ══▶ Téléphone
-                    ▲                                         (navigateur :
-ESC + servo ◀─PWM───┘◀════════ commandes binaires 50 Hz ═════  vidéo + overlay + manette)
+Caméra OV5640 --JPEG--> ESP32-S3 ==== Wi-Fi direct (KartCam) ====> Navigateur
+ (compression                (point d'accès,      WebSocket          téléphone ou PC :
+  matérielle)                 192.168.4.1)                           sol, mouvement, jeu,
+                                                                     effets WebGL, HUD
 ```
 
-- L'ESP32 crée son propre réseau Wi-Fi : on s'y connecte avec le téléphone et on ouvre
-  `http://192.168.4.1`. Aucune application à installer.
-- L'ESP32 fait le minimum (capturer, envoyer, piloter les moteurs) ; le téléphone fait
-  l'affichage, l'overlay et la logique de jeu.
-- **Failsafe** : sans commande pendant 250 ms, la voiture revient au neutre.
+- L'ESP32 crée son propre Wi-Fi : **pas besoin d'Internet ni de routeur**, on joue n'importe où.
+  Se connecter au réseau `KartCam` (mot de passe `kartcam123`), ouvrir `http://192.168.4.1`.
+- L'ESP32 ne fait qu'envoyer les images JPEG du capteur, telles quelles (aucune recompression).
+- **Tout le jeu tourne dans le navigateur** : même code sur téléphone et PC, rien à installer.
+  Pourquoi : dessiner sur l'ESP32 obligerait à recompresser chaque image en logiciel
+  (+20 à 40 ms et résolution limitée). Détails dans la présentation, section 2.
 
 ## Avancement
 
-| Volet | Branche | État |
-|-------|---------|------|
-| Flux vidéo faible latence | `camera` | 🚧 en cours (priorité) |
-| Overlay pixel art | `overlay` | ⏳ à faire |
-| Contrôle depuis le téléphone | `controle` | ⏳ à faire |
-| Pièces à ramasser | `jeu-pieces` | 💡 idée |
+| Partie | Branche | État |
+|--------|---------|------|
+| Flux vidéo + web app de jeu | `camera` | compile, testé avec une source de démo ; pas encore essayé sur la carte |
+| Pilotage depuis le téléphone | `controle` | à faire |
+| Carte du terrain + pièces placées | `jeu-pieces` | à faire |
+| Provocateur (déclenche les effets) | — | idée |
 
 ## Organisation du dépôt
 
 ```
-firmware/   Code ESP32-S3 (PlatformIO, C++ / Arduino)
-app/        Web app du téléphone (HTML / CSS / JavaScript)
-assets/     Pixel art (sources .aseprite + exports .png)
-docs/       Plan du projet et documentation
-hardware/   Brochage, câblage, liste de pièces
-tools/      Scripts Python (tests de latence, conversions)
+firmware/   Code ESP32-S3 (PlatformIO, C++ / Arduino) : caméra, Wi-Fi, envoi vidéo, serveur web
+app/        Web app (HTML / CSS / JavaScript, sans dépendance) : envoyée dans l'ESP32 (LittleFS)
+  js/config.js     tous les réglages du jeu, de la vision et des effets
+  sprites/         tes animations PNG + manifest.json
+docs/       Présentation du projet (HTML autonome)
 ```
 
-## Matériel
-
-- Voiture RC avec ESC et servo de direction standards (signal PWM)
-- Carte ESP32-S3 avec caméra (OV2640 / OV3660 / OV5640) et PSRAM
-- Téléphone avec un navigateur récent
-- *(plus tard)* IMU MPU6050 ou BNO085 pour le jeu
-
-*Modèles exacts à préciser dans [`hardware/`](hardware/).*
-
-## Logiciels (Windows et Linux)
-
-- [VS Code](https://code.visualstudio.com/) + extension [PlatformIO IDE](https://platformio.org/)
-- [Git](https://git-scm.com/)
-- [Aseprite](https://www.aseprite.org/) ou [LibreSprite](https://libresprite.github.io/) pour le pixel art
-- Python 3 (outils)
-
-**Sous Linux**, pour accéder au port série de l'ESP32 :
-
-```bash
-sudo usermod -aG dialout $USER   # puis se déconnecter / reconnecter
-curl -fsSL https://raw.githubusercontent.com/platformio/platformio-core/develop/platformio/assets/system/99-platformio-udev.rules | sudo tee /etc/udev/rules.d/99-platformio-udev.rules
-sudo udevadm control --reload-rules && sudo udevadm trigger
-```
+Carte détaillée des fichiers : [`firmware/README.md`](firmware/README.md) et la présentation, section 7.
 
 ## Démarrer
 
@@ -74,11 +53,51 @@ sudo udevadm control --reload-rules && sudo udevadm trigger
 git clone https://github.com/ouicmoijim/Cam_pour_Voiture_teleguidee_et_jeux.git
 cd Cam_pour_Voiture_teleguidee_et_jeux
 git checkout camera
-# Ouvrir le dossier firmware/ dans VS Code avec PlatformIO, puis Build ▶ Upload
+cd firmware
+pio run -t upload        # le firmware
+pio run -t uploadfs      # la web app (dossier app/) dans la mémoire flash
+```
+
+**Tester la web app sans la voiture** (PC) :
+
+```bash
+python -m http.server 8123 --directory app
+# puis ouvrir http://localhost:8123            (sol synthétique de démo)
+#            http://localhost:8123/?src=webcam (webcam du PC)
+#            http://localhost:8123/?esp=192.168.4.1 (la voiture, depuis le PC)
+```
+
+Clavier : Entrée = start, Espace = objet, 1 / 2 / 3 = glitch / vague / vitesse, D = vue du sol, F = plein écran.
+
+## Ajouter une animation
+
+1. Dessiner 3-4 PNG, les mettre dans `app/sprites/<nom>/` (ex. `app/sprites/coin/1.png`…).
+2. Dans `app/sprites/manifest.json`, retirer le `_` devant le nom (`"_coin"` devient `"coin"`).
+3. Nouvel objet de jeu : une ligne dans `app/js/game/SpawnTable.js`.
+
+Sans PNG, un dessin de test provisoire est affiché.
+
+## Matériel
+
+- ESP32-S3 WROOM N16R8 (16 Mo flash, 8 Mo PSRAM) + caméra OV5640 (brochage : `firmware/include/BoardPins.h`, à vérifier)
+- Module micro-SD en SPI (optionnel) : SCK 14, MISO 21, MOSI 47, CS 42
+- Voiture RC avec ESC et servo standards (modèle à préciser)
+
+## Logiciels (Windows et Linux)
+
+- VS Code + PlatformIO, Git, Python 3, un navigateur récent
+- Aseprite ou LibreSprite pour le pixel art
+
+**Sous Linux**, pour le port série :
+
+```bash
+sudo usermod -aG dialout $USER   # puis se déconnecter / reconnecter
+curl -fsSL https://raw.githubusercontent.com/platformio/platformio-core/develop/platformio/assets/system/99-platformio-udev.rules | sudo tee /etc/udev/rules.d/99-platformio-udev.rules
+sudo udevadm control --reload-rules && sudo udevadm trigger
 ```
 
 ## Méthode de travail
 
 - `main` reste toujours fonctionnel ; chaque volet vit dans sa branche.
 - `git pull` en arrivant sur un ordinateur, `git push` en partant.
-- Une branche qui fonctionne est fusionnée dans `main`.
+- Ce README et `docs/presentation-projet.html` sont mis à jour à chaque étape.

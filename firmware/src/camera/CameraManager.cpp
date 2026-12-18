@@ -3,7 +3,18 @@
 #include "BoardPins.h"
 #include <Arduino.h>
 
-bool CameraManager::begin() {
+static const framesize_t kSizes[] = {FRAMESIZE_QVGA, FRAMESIZE_HVGA, FRAMESIZE_VGA, FRAMESIZE_SVGA};
+static const char* kNames[] = {"QVGA 320x240", "HVGA 480x320", "VGA 640x480", "SVGA 800x600"};
+static constexpr int kSizeCount = sizeof(kSizes) / sizeof(kSizes[0]);
+
+const char* CameraManager::sizeName(int i) { return (i >= 0 && i < kSizeCount) ? kNames[i] : "?"; }
+
+bool CameraManager::begin(int sizeIndex, int quality) {
+  if (!psramFound()) {
+    Serial.println("[CAM] ERREUR : PSRAM absente (vérifie memory_type = qio_opi)");
+    return false;
+  }
+  if (sizeIndex < 0 || sizeIndex >= kSizeCount) sizeIndex = 2;
   camera_config_t c = {};
   c.pin_pwdn = pins::CAM_PWDN;
   c.pin_reset = pins::CAM_RESET;
@@ -24,17 +35,15 @@ bool CameraManager::begin() {
   c.xclk_freq_hz = cfg::CAM_XCLK_HZ;
   c.ledc_timer = LEDC_TIMER_0;
   c.ledc_channel = LEDC_CHANNEL_0;
-  c.pixel_format = PIXFORMAT_RGB565;   // pixels bruts : nécessaires au traitement
-  c.frame_size = FRAMESIZE_QVGA;       // 320x240 = 150 Ko par image
-  c.jpeg_quality = 12;                 // ignoré en RGB565
+  c.pixel_format = PIXFORMAT_JPEG;
+  // On initialise à la plus grande taille utilisée pour que les tampons JPEG
+  // soient assez grands, puis on redescend à la taille demandée.
+  c.frame_size = FRAMESIZE_SVGA;
+  c.jpeg_quality = quality;
   c.fb_count = cfg::CAM_FB_COUNT;
   c.fb_location = CAMERA_FB_IN_PSRAM;
   c.grab_mode = CAMERA_GRAB_LATEST;
 
-  if (!psramFound()) {
-    Serial.println("[CAM] ERREUR : PSRAM absente (vérifie memory_type = qio_opi)");
-    return false;
-  }
   esp_err_t err = esp_camera_init(&c);
   if (err != ESP_OK) {
     Serial.printf("[CAM] esp_camera_init a échoué : 0x%x\n", err);
@@ -43,44 +52,41 @@ bool CameraManager::begin() {
   sensor_ = esp_camera_sensor_get();
   if (!sensor_) return false;
   Serial.printf("[CAM] capteur PID=0x%x\n", sensor_->id.PID);
-  tuneSensor();
-
-  // Les premières images après l'init sont souvent mal exposées : on les jette.
-  for (int i = 0; i < 4; ++i) {
-    camera_fb_t* fb = esp_camera_fb_get();
-    if (fb) esp_camera_fb_return(fb);
-  }
-  ok_ = true;
-  return true;
-}
-
-void CameraManager::tuneSensor() {
   sensor_t* s = sensor_;
   s->set_vflip(s, cfg::CAM_VFLIP ? 1 : 0);
   s->set_hmirror(s, cfg::CAM_HMIRROR ? 1 : 0);
-  s->set_whitebal(s, 1);       // balance des blancs auto
+  s->set_whitebal(s, 1);
   s->set_awb_gain(s, 1);
-  s->set_exposure_ctrl(s, 1);  // exposition auto
-  s->set_aec2(s, 1);
+  s->set_exposure_ctrl(s, 1);
   s->set_gain_ctrl(s, 1);
-  s->set_brightness(s, 0);
-  s->set_contrast(s, 1);       // un peu de contraste aide la détection du sol
-  s->set_saturation(s, 1);     // couleurs vives = look cartoon + meilleure chrominance
-  s->set_lenc(s, 1);           // correction de vignettage de l'objectif
-  s->set_dcw(s, 1);
+  s->set_saturation(s, 1);   // couleurs un peu plus vives : aide la détection du sol
+  s->set_contrast(s, 1);
+  s->set_lenc(s, 1);
+  setFrameSize(sizeIndex);
+  setQuality(quality);
+  for (int i = 0; i < 3; ++i) release(acquire());   // images d'exposition ratée
+  return true;
 }
 
-camera_fb_t* CameraManager::acquire() {
-  camera_fb_t* fb = esp_camera_fb_get();
-  if (!fb) return nullptr;
-  if (fb->width != cfg::FRAME_W || fb->height != cfg::FRAME_H || fb->format != PIXFORMAT_RGB565) {
-    esp_camera_fb_return(fb);
-    return nullptr;
-  }
-  ++frames_;
-  return fb;
-}
+camera_fb_t* CameraManager::acquire() { return esp_camera_fb_get(); }
 
 void CameraManager::release(camera_fb_t* fb) {
   if (fb) esp_camera_fb_return(fb);
+}
+
+bool CameraManager::setFrameSize(int i) {
+  if (!sensor_ || i < 0 || i >= kSizeCount) return false;
+  if (sensor_->set_framesize(sensor_, kSizes[i]) != 0) return false;
+  size_ = i;
+  Serial.printf("[CAM] taille %s\n", kNames[i]);
+  return true;
+}
+
+bool CameraManager::setQuality(int q) {
+  if (!sensor_) return false;
+  if (q < 4) q = 4;
+  if (q > 63) q = 63;
+  if (sensor_->set_quality(sensor_, q) != 0) return false;
+  quality_ = q;
+  return true;
 }

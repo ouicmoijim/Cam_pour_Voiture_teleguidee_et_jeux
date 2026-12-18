@@ -1,38 +1,40 @@
-# Firmware KartCam AR (ESP32-S3 + OV5640)
+# Firmware ESP32-S3 — KartCam
 
-## Compiler / téléverser
-```
-cd firmware
-pio run -t upload        # firmware
-pio run -t uploadfs      # (optionnel) sprites dans la flash : firmware/data/sprites/*.spr
-pio device monitor
-```
-Téléphone : Wi-Fi `KartCam` (mdp `kartcam123`) → http://192.168.4.1
+Le firmware fait **le minimum, le plus vite possible** : capturer les images JPEG du capteur,
+les envoyer au navigateur, servir la web app. Tout le jeu est dans `../app/` (navigateur).
 
-## Où est quoi
-| Dossier | Module | Rôle |
-|---|---|---|
-| `include/Config.h` | — | **tous les réglages** |
-| `include/BoardPins.h` | — | brochage caméra + SD |
-| `src/app/` | `App` | assemblage + pipeline 2 cœurs |
-| `src/camera/` | `CameraManager` | capture RGB565 QVGA |
-| `src/vision/` | `GroundDetection`, `VisualOdometry`, `CameraModel` | sol, vitesse, géométrie |
-| `src/sprites/` | `GifManager`, `SpriteRenderer` | animations .spr, rendu en perspective |
-| `src/game/` | `GameManager`, `RandomSpawner`, `SpawnTable` | règles, apparitions, catalogue d'objets |
-| `src/effects/` | `EffectManager`, `GlitchEffect`, `WaveEffect`, `SpeedEffect` | effets plein écran |
-| `src/ui/` | `GameUI` | HUD cartoon |
-| `src/net/` | `NetworkManager`, `StreamServer`, `FrameStore` | Wi-Fi, page, API, MJPEG |
-| `src/storage/` | `Storage` | SD (SPI) + LittleFS |
-| `src/core/` | `Gfx`, `Color`, `Font5x7`, `FastMath`, `ParallelRunner` | outils de base |
+## Carte des modules
 
-## Sprites attendus (à dessiner)
-`coin`, `itembox`, `hazard`, `glitchbug`, `boostpad` — 3-4 PNG chacun, convertis avec :
-```
-python tools/png2spr.py assets/export/coin_*.png -o firmware/data/sprites/coin.spr --ms 120
-```
-(`boostpad` est posé à plat au sol : `--anchor center`). Sans fichier, un placeholder est généré.
-Ajouter un objet = une ligne dans `src/game/SpawnTable.cpp`.
+| Fichier | Rôle |
+|---------|------|
+| `include/Config.h` | **Tous les réglages** : Wi-Fi (SSID, mot de passe, canal), caméra (taille, qualité, XCLK), carte SD |
+| `include/BoardPins.h` | Brochage caméra + carte SD (type Freenove / ESP32-S3-EYE, **à vérifier**) |
+| `src/main.cpp` | Démarrage : stockage → caméra → Wi-Fi → envoi vidéo → serveur web ; stats toutes les 5 s |
+| `src/camera/CameraManager` | Initialise l'OV5640 en JPEG, change taille / qualité en direct |
+| `src/net/NetworkManager` | Point d'accès Wi-Fi, économie d'énergie désactivée (`WIFI_PS_NONE`) |
+| `src/net/VideoStreamer` | Tâche sur le cœur 1 : dernière image → en-tête 16 octets → WebSocket `/ws` |
+| `src/net/WebServer` | Serveur HTTP port 80 : fichiers de LittleFS (ou `/sprites/` depuis la SD) |
+| `src/net/Protocol.h` | Format binaire des images + commandes texte (`ping`, `cam`, `info`, réservé `drv`) |
+| `src/storage/Storage` | LittleFS (web app) + carte micro-SD en SPI (optionnelle) |
 
-## API
-`/api/start` · `/api/use` · `/api/effect?name=glitch|wave|speed&i=0.8&ms=2000` · `/api/stop` ·
-`/api/debug` (vue du sol) · `/api/perf` · `/api/status`
+## Protocole (WebSocket `ws://192.168.4.1/ws`)
+
+- ESP32 → navigateur, binaire : `'K' 'C' version type | frameId u32 | captureUs u32 | largeur u16 | hauteur u16 | JPEG…` (petit-boutiste)
+- Navigateur → ESP32, texte : `ping <n>` (réponse `pong <n>`), `cam <taille 0-3> <qualité 4-63>`, `info`
+
+## Compiler et téléverser
+
+```bash
+pio run                  # compiler
+pio run -t upload        # téléverser le firmware
+pio run -t uploadfs      # téléverser la web app (data_dir = ../app)
+pio device monitor       # voir les stats (images/s, kb/s, durée d'envoi)
+```
+
+État au 2026-12-18 : compile (RAM 16 %, flash 13 %), image LittleFS OK. Pas encore testé sur la carte.
+
+## Points d'attention
+
+- Ne pas mettre XCLK à 16 MHz (voir `Config.h`).
+- La version « tout sur l'ESP32 » (vision, jeu, effets en C++) est dans l'historique Git :
+  commit `0016fc4`, gardée comme référence.

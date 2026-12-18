@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KartCam – Présentation du projet</title>
+<!--
+  DOCUMENT VIVANT : à mettre à jour à chaque étape importante (comme le README).
+  Sections à toucher en priorité : « Où en est le projet » (tableau + journal) et
+  « Prochaines étapes ». Fichier autonome : aucun lien externe, s'ouvre hors ligne.
+-->
+<style>
+  :root {
+    --bg:#0f1115; --surface:#171a21; --surface2:#1e222b; --ink:#e3e6eb; --quiet:#9aa4b2;
+    --line:#2c323d; --accent:#6cb6ff; --good:#7ee787; --warn:#f2cc60; --bad:#ff8b80; --violet:#d2a8ff;
+    --codebg:#0b0d11; --okbg:#13261a; --okline:#2f6b3f; --okink:#d4f5dc; --selbg:#16263a; --selline:#3d6a9c;
+    --nobg:#2d1414; --noline:#8b2f2f; --noink:#ffb3ad;
+  }
+  * { box-sizing: border-box; }
+  html { color-scheme: dark; scroll-behavior: smooth; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.6; margin: 0; }
+  main { max-width: 960px; margin: 0 auto; padding: 24px 24px 80px; }
+  h1 { font-size: 1.9rem; margin: 10px 0 4px; }
+  .byline { color: var(--quiet); margin-bottom: 18px; }
+  h2 { font-size: 1.4rem; margin: 48px 0 12px; padding-bottom: 6px; border-bottom: 2px solid var(--line); }
+  h3 { font-size: 1.1rem; margin: 24px 0 8px; color: #f0f3f6; }
+  a { color: var(--accent); }
+  p, li { max-width: 80ch; }
+  code { background: var(--surface2); padding: 1px 5px; border-radius: 4px; font-size: 0.9em; font-family: ui-monospace, Consolas, monospace; }
+  pre { background: var(--codebg); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-size: 0.86rem; line-height: 1.45; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 0.92rem; }
+  th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--surface2); }
+  .mono { font-family: ui-monospace, Consolas, monospace; }
+  nav { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 20px; }
+  nav ol { margin: 4px 0; padding-left: 22px; columns: 2; column-gap: 32px; }
+  nav a { text-decoration: none; }
+  .toolbar { position: sticky; top: 0; background: var(--bg); padding: 8px 0; z-index: 3; border-bottom: 1px solid var(--line); display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .crumb { margin-left: auto; color: var(--quiet); font-size: 0.85rem; }
+  .crumb #cur { color: var(--ink); font-weight: 600; }
+  button { font: inherit; font-size: 0.85rem; color: var(--ink); background: var(--surface2); border: 1px solid var(--line); border-radius: 6px; padding: 4px 12px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  .goal { background: #14202e; border: 1px solid #23405e; border-radius: 6px; padding: 6px 12px; margin: 4px 0 14px; color: #cfe3f7; max-width: none; }
+  .box { border-radius: 6px; padding: 10px 14px; margin: 14px 0; border-left: 4px solid; background: var(--surface); }
+  .box.key { border-color: var(--accent); } .box.trap { border-color: var(--bad); } .box.tip { border-color: var(--good); } .box.warn { border-color: var(--warn); }
+  .box > strong:first-child { display: block; margin-bottom: 2px; }
+  details.why { background: #1c1826; border: 1px solid #3d3352; border-left: 4px solid #8f74c4; border-radius: 6px; padding: 6px 12px; margin: 6px 0 12px; }
+  details.why summary { color: #b9a3e3; font-weight: 600; cursor: pointer; }
+  details.why[open] summary { margin-bottom: 6px; }
+  .reperes { border: 1px solid var(--accent); border-radius: 10px; padding: 8px 18px 12px; margin: 18px 0; background: var(--surface); }
+  .reperes h2 { margin: 8px 0; border: none; font-size: 1.2rem; padding: 0; }
+  .big { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr; gap: 8px; align-items: center; margin: 10px 0; font-size: 0.86rem; }
+  .big div { border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; background: var(--surface2); text-align: center; }
+  .big div.now { border-color: var(--warn); box-shadow: 0 0 0 1px var(--warn) inset; }
+  .big span { color: var(--quiet); text-align: center; }
+  .diagram { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 16px 0; }
+  .blk { border: 1px solid var(--line); background: var(--surface2); border-radius: 8px; padding: 8px 12px; text-align: center; min-width: 90px; font-size: .9rem; cursor: pointer; }
+  .blk small { color: var(--quiet); }
+  .blk.esp { border-color: #b08a3a; } .blk.tel { border-color: var(--selline); }
+  .blk.on { background: var(--selbg); border-color: var(--accent); }
+  .arrow { color: var(--quiet); font-size: 1.3rem; }
+  .detail { background: var(--codebg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; min-height: 64px; font-size: .93rem; }
+  .detail b { color: var(--accent); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 760px) { .two, .big { grid-template-columns: 1fr; } nav ol { columns: 1; } .crumb { margin-left: 0; } }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; }
+  .card h3 { margin-top: 4px; }
+  .pill { display: inline-block; padding: 0 8px; border-radius: 10px; font-size: 0.78rem; border: 1px solid var(--line); background: var(--surface2); }
+  .pill.ok { border-color: var(--okline); color: var(--good); } .pill.wip { border-color: #8a6d2f; color: var(--warn); } .pill.todo { color: var(--quiet); }
+  /* interactions */
+  .ix { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid #3d6a9c; border-radius: 8px; padding: 10px 16px 12px; margin: 20px 0; }
+  .ix.first { border-left-color: #b08a3a; }
+  .ix-head { font-size: .8rem; color: #8fb8e8; font-weight: 700; }
+  .ix.first .ix-head { color: #d9b866; }
+  .ix-q { font-weight: 600; margin: 4px 0 10px; max-width: none; }
+  .opt { display: flex; gap: 10px; width: 100%; text-align: left; margin: 6px 0; padding: 8px 12px; background: var(--surface2); border: 1px solid var(--line); border-radius: 8px; color: var(--ink); font-size: .95rem; }
+  .opt.ok { border-color: var(--okline); background: var(--okbg); color: var(--okink); }
+  .opt.no { border-color: var(--noline); background: var(--nobg); color: var(--noink); }
+  .fb { display: none; margin-top: 8px; color: #cdd3db; }
+  .ix.done .fb { display: block; }
+  .gr { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 7px 0; border-bottom: 1px solid var(--line); }
+  .gr:last-child { border-bottom: none; }
+  .gr .t { flex: 1 1 320px; }
+  .gr button.ok { border-color: var(--okline); background: var(--okbg); color: var(--okink); }
+  .gr button.no { border-color: var(--noline); background: var(--nobg); color: var(--noink); }
+  .lab { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; margin: 6px 0; }
+  .lab label { display: flex; gap: 8px; align-items: center; }
+  select, input[type=range] { accent-color: var(--accent); }
+  select { background: var(--codebg); color: var(--ink); border: 1px solid #3a4556; border-radius: 6px; padding: 3px 8px; font: inherit; }
+  .out { background: var(--codebg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; margin-top: 10px; font-family: ui-monospace, Consolas, monospace; font-size: .9rem; line-height: 1.7; }
+  .out b { color: var(--accent); } .out .g { color: var(--good); } .out .w { color: var(--warn); } .out .r { color: var(--bad); }
+  .bar { display: flex; height: 22px; border-radius: 6px; overflow: hidden; margin: 6px 0; border: 1px solid var(--line); }
+  .bar div { height: 100%; font-size: .7rem; color: #0f1115; display: flex; align-items: center; justify-content: center; white-space: nowrap; overflow: hidden; font-weight: 700; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .seg button { border: none; border-radius: 0; border-right: 1px solid var(--line); }
+  .seg button:last-child { border-right: none; }
+  .seg button.on { background: var(--selbg); color: #cfe3f7; font-weight: 600; }
+  ul.check { list-style: none; padding-left: 0; }
+  ul.check li { margin: 6px 0; display: flex; gap: 10px; }
+  ul.check input { margin-top: 5px; width: 17px; height: 17px; accent-color: var(--accent); }
+  ul.check li.done label { color: var(--quiet); text-decoration: line-through; }
+  .tree { font-family: ui-monospace, Consolas, monospace; font-size: .86rem; }
+  .tree .f { cursor: pointer; padding: 1px 6px; border-radius: 4px; display: inline-block; }
+  .tree .f:hover, .tree .f.on { background: var(--selbg); color: #cfe3f7; }
+  .tree .d { color: var(--warn); }
+  /* infobulles (violet = sigle, turquoise = vocabulaire) */
+  .vt { cursor: help; border-bottom: 1px dashed #8f7bc8; background: rgba(140,110,210,.10); border-radius: 3px; padding: 0 1px; }
+  .vt.voc { border-bottom-color: #4fa3a0; background: rgba(70,160,155,.10); }
+  .vt:hover, .vt:focus { background: rgba(140,110,210,.24); outline: none; }
+  .vt.voc:hover, .vt.voc:focus { background: rgba(70,160,155,.24); }
+  .vtip { display: none; }
+  #vtbox { position: fixed; z-index: 50; max-width: 340px; padding: 7px 11px; border-radius: 7px; font-size: .86rem; line-height: 1.45; background: #1d1830; border: 1px solid #6b58a3; color: #ddd3f5; box-shadow: 0 6px 20px rgba(0,0,0,.55); pointer-events: none; opacity: 0; transition: opacity .12s; }
+  #vtbox.voc { background: #13252a; border-color: #3d8582; color: #cdeceb; }
+  #vtbox.on { opacity: 1; }
+  #vtbox b { display: block; color: #f0eaff; margin-bottom: 2px; }
+  .vtnote { font-size: .9rem; color: var(--quiet); margin: 4px 0 14px; }
+  table.lexique td:first-child { white-space: nowrap; color: #d6cbf3; font-weight: 600; }
+  table.lexique.voc td:first-child { color: #bfe8e6; }
+  svg { max-width: 100%; height: auto; display: block; margin: 12px auto; }
+  svg text { fill: var(--ink); font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+  @media print { .toolbar, nav { display: none; } }
+</style>
+</head>
+<body>
+<main>
+
+<div class="toolbar">
+  <button onclick="resetAll()">Recommencer les questions</button>
+  <span class="crumb">KartCam › Présentation <span id="cur"></span></span>
+</div>
+
+<h1>KartCam : voiture téléguidée en réalité augmentée</h1>
+<div class="byline">Présentation du projet · mise à jour : 2026-12-18 · branche <code>camera</code> · document vivant, mis à jour à chaque étape</div>
+<p class="vtnote">Mots surlignés : passe la souris dessus (ou touche-les) pour une explication rapide. <span class="vt" tabindex="0" data-t="Violet">violet<span class="vtip">un sigle : son nom complet et son sens</span></span> = sigle, <span class="vt voc" tabindex="0" data-t="Turquoise">turquoise<span class="vtip">un mot de vocabulaire du projet</span></span> = vocabulaire. Tout est regroupé dans le <a href="#lexique">lexique</a> à la fin.</p>
+
+<div class="reperes">
+<h2 id="reperes">Repères : où on en est et pourquoi</h2>
+<p style="margin:6px 0 2px"><strong>Les 4 volets du projet</strong> (cadre jaune = volet en cours) :</p>
+<div class="big">
+  <div class="now"><strong>1. Vidéo + jeu RA</strong><br><small>branche camera</small></div><span>→</span>
+  <div><strong>2. Pilotage</strong><br><small>branche controle</small></div><span>→</span>
+  <div><strong>3. Carte + pièces</strong><br><small>branche jeu-pieces</small></div><span>→</span>
+  <div><strong>4. Provocateur</strong><br><small>effets déclenchés à distance</small></div>
+</div>
+<p><strong>Le but :</strong> voir la route depuis la voiture sur le téléphone, avec un jeu façon kart (pièces, pièges, turbo) dessiné sur le vrai sol.</p>
+<p><strong>La règle n° 1 :</strong> la latence (le retard entre la réalité et l'écran) doit rester la plus faible possible. Toutes les décisions en découlent.</p>
+<p style="color:var(--quiet);margin-bottom:0">Chaque section commence par un encadré bleu « But ». La barre du haut indique la section courante.</p>
+</div>
+
+<nav>
+  <strong>Sommaire</strong>
+  <ol>
+    <li><a href="#s1">Le projet en une image</a></li>
+    <li><a href="#s2">La grande décision : qui calcule quoi</a></li>
+    <li><a href="#s3">La connexion : Wi-Fi direct</a></li>
+    <li><a href="#s4">Le pipeline image par image</a></li>
+    <li><a href="#s5">Reconnaître le sol sans IA</a></li>
+    <li><a href="#s6">Le jeu, les animations, les effets</a></li>
+    <li><a href="#s7">Où est quoi dans le code</a></li>
+    <li><a href="#s8">Où en est le projet</a></li>
+    <li><a href="#s9">Prochaines étapes</a></li>
+    <li><a href="#lexique">Lexique</a></li>
+  </ol>
+</nav>
+
+<!-- ======================================================= 1 -->
+<h2 id="s1">1. Le projet en une image</h2>
+<p class="goal"><strong>But :</strong> comprendre les deux appareils et ce qui circule entre eux.</p>
+
+<div class="diagram">
+  <div class="blk esp" data-d="cam"><strong>Caméra OV5640</strong><br><small>image JPEG</small></div><span class="arrow">→</span>
+  <div class="blk esp" data-d="esp"><strong>ESP32-S3</strong><br><small>point d'accès Wi-Fi</small></div><span class="arrow">⇄</span>
+  <div class="blk tel" data-d="air"><strong>Wi-Fi direct</strong><br><small>WebSocket</small></div><span class="arrow">⇄</span>
+  <div class="blk tel" data-d="tel"><strong>Téléphone / PC</strong><br><small>navigateur</small></div><span class="arrow">→</span>
+  <div class="blk tel" data-d="ecran"><strong>Écran</strong><br><small>vidéo + jeu</small></div>
+</div>
+<div class="detail" id="d-detail">Touche un bloc pour voir son rôle.</div>
+
+<p>Côté voiture : une carte <span class="vt" tabindex="0" data-t="ESP32-S3">ESP32-S3<span class="vtip">microcontrôleur d'Espressif avec Wi-Fi, 2 cœurs à 240 MHz ; ici le modèle N16R8 : 16 Mo de mémoire flash et 8 Mo de PSRAM</span></span> avec une caméra <span class="vt" tabindex="0" data-t="OV5640">OV5640<span class="vtip">capteur d'image 5 mégapixels d'OmniVision, qui sait compresser lui-même ses images en JPEG</span></span>. Côté joueur : n'importe quel navigateur, téléphone ou ordinateur. Rien à installer.</p>
+
+<div class="ix first mcq">
+  <div class="ix-head">Devine d'abord</div>
+  <p class="ix-q">Pour jouer dans un parc sans Internet, que faut-il ?</p>
+  <button class="opt">Un forfait de données sur le téléphone</button>
+  <button class="opt">Un routeur Wi-Fi portable</button>
+  <button class="opt" data-ok>Rien : la voiture crée elle-même son réseau Wi-Fi</button>
+  <div class="fb">L'ESP32 est en mode <span class="vt voc" tabindex="0" data-t="point d'accès">point d'accès<span class="vtip">mode où l'appareil crée son propre réseau Wi-Fi, comme une box Internet, mais sans Internet</span></span> : le téléphone s'y connecte directement (réseau <code>KartCam</code>) et ouvre <code>http://192.168.4.1</code>. La web app est stockée dans la voiture elle-même.</div>
+</div>
+
+<!-- ======================================================= 2 -->
+<h2 id="s2">2. La grande décision : qui calcule quoi</h2>
+<p class="goal"><strong>But :</strong> comprendre pourquoi le jeu tourne sur le téléphone et pas dans la voiture.</p>
+
+<div class="two">
+  <div class="card">
+    <h3>Version A : tout sur l'ESP32</h3>
+    capture brute → vision → dessin → <strong>recompression JPEG logicielle</strong> → envoi
+    <p style="color:var(--bad);margin:6px 0 0">+20 à 40 ms par image, et résolution limitée à 320×240</p>
+  </div>
+  <div class="card">
+    <h3>Version B : jeu sur le téléphone (choisie)</h3>
+    JPEG de la caméra → envoi direct → téléphone : vision + jeu + effets
+    <p style="color:var(--good);margin:6px 0 0">aucune recompression, 640×480 possible, carte graphique du téléphone</p>
+  </div>
+</div>
+
+<details class="why"><summary>Pourquoi la version A est lente</summary>
+<div>Pour dessiner sur l'image, il faut l'image <em>décompressée</em>. Mais le <span class="vt" tabindex="0" data-t="JPEG">JPEG<span class="vtip">Joint Photographic Experts Group : format d'image compressé avec perte, le format des photos</span></span> de la caméra est compressé. Il faudrait donc capturer en brut, dessiner, puis recompresser. L'ESP32-S3 n'a <strong>pas d'encodeur JPEG matériel</strong> : la recompression se fait en logiciel, c'est elle qui coûte cher. Le téléphone, lui, décode le JPEG gratuitement (matériel) et a une carte graphique pour les effets.</div></details>
+
+<div class="ix">
+  <div class="ix-head">Simulateur : budget de latence (estimations)</div>
+  <p class="ix-q">Choisis la version et la résolution : vois où partent les millisecondes.</p>
+  <div class="lab">
+    <span class="seg" id="sim-mode"><button data-v="A">A : tout sur ESP32</button><button data-v="B" class="on">B : jeu sur téléphone</button></span>
+    <label>Résolution <select id="sim-res"><option value="0">320×240</option><option value="1">480×320</option><option value="2" selected>640×480</option><option value="3">800×600</option></select></label>
+  </div>
+  <div class="bar" id="sim-bar"></div>
+  <div class="out" id="sim-out"></div>
+  <p style="color:var(--quiet);font-size:.85rem;margin:6px 0 0">Valeurs indicatives tirées des fiches techniques et d'essais similaires : à remplacer par les vraies mesures (ping affiché dans l'app) dès que la carte tourne.</p>
+</div>
+
+<div class="ix grid">
+  <div class="ix-head">Vrai ou faux</div>
+  <div class="gr" data-a="1"><span class="t">L'ESP32-S3 compresse en JPEG avec un circuit dédié.</span><button>Vrai</button><button>Faux</button></div>
+  <div class="gr" data-a="0"><span class="t">Le capteur OV5640 sait produire directement du JPEG.</span><button>Vrai</button><button>Faux</button></div>
+  <div class="gr" data-a="0"><span class="t">En version B, l'ESP32 ne fait presque que copier des images.</span><button>Vrai</button><button>Faux</button></div>
+  <div class="fb">C'est le <em>capteur</em> qui compresse, pas le microcontrôleur. D'où la version B : on garde le JPEG du capteur tel quel.</div>
+</div>
+
+<!-- ======================================================= 3 -->
+<h2 id="s3">3. La connexion : Wi-Fi direct</h2>
+<p class="goal"><strong>But :</strong> savoir pourquoi le Wi-Fi a été choisi plutôt que le Bluetooth.</p>
+
+<table>
+  <tr><th></th><th>Wi-Fi point d'accès (choisi)</th><th>Bluetooth (BLE)</th></tr>
+  <tr><td>Débit utile</td><td>5 à 20 Mbit/s</td><td>0,1 à 1 Mbit/s → trop peu pour la vidéo</td></tr>
+  <tr><td>Sans Internet</td><td>oui</td><td>oui</td></tr>
+  <tr><td>Navigateur iPhone</td><td>oui</td><td>non (pas de Web Bluetooth)</td></tr>
+  <tr><td>ESP32-S3</td><td>oui</td><td>seulement le BLE, pas le Bluetooth classique</td></tr>
+</table>
+
+<p>La vidéo passe par un <span class="vt voc" tabindex="0" data-t="WebSocket">WebSocket<span class="vtip">connexion permanente entre le navigateur et l'ESP32 : chacun peut envoyer des messages quand il veut, sans redemander une page</span></span>, une image à la fois. L'option <span class="vt" tabindex="0" data-t="TCP_NODELAY">TCP_NODELAY<span class="vtip">réglage réseau qui envoie chaque paquet tout de suite au lieu d'attendre pour en grouper plusieurs</span></span> est activée.</p>
+
+<div class="box tip"><strong>Image mentale</strong>Un livreur qui part dès qu'un colis est prêt, et qui jette l'ancien colis s'il en arrive un plus frais. On ne voit jamais une image en retard : toujours la plus récente.</div>
+<div class="box trap"><strong>Piège évité</strong>Une file d'attente d'images. Si le réseau ralentit un instant, une file accumulerait du retard pour toujours. Ici : l'ESP32 prend toujours la dernière image (<code>CAMERA_GRAB_LATEST</code>) et le téléphone jette les images qu'il n'a pas eu le temps de décoder.</div>
+
+<div class="ix mcq">
+  <div class="ix-head">Question</div>
+  <p class="ix-q">Le réseau se bloque 0,5 s puis repart. Que voit-on ensuite ?</p>
+  <button class="opt">Les images de la demi-seconde perdue, en accéléré</button>
+  <button class="opt" data-ok>Directement l'image actuelle</button>
+  <button class="opt">L'image reste figée pour toujours</button>
+  <div class="fb">Rien n'est mis en file : l'image envoyée après le blocage est celle qui vient d'être capturée. Et la connexion se rétablit seule si elle coupe.</div>
+</div>
+
+<!-- ======================================================= 4 -->
+<h2 id="s4">4. Le pipeline image par image</h2>
+<p class="goal"><strong>But :</strong> suivre une image de la caméra jusqu'à l'écran.</p>
+
+<div class="ix">
+  <div class="ix-head">Pas à pas</div>
+  <div class="detail" id="pipe-step"></div>
+  <div class="lab" style="margin-top:8px"><button id="pipe-prev">← Précédent</button><span id="pipe-n" style="color:var(--quiet)"></span><button id="pipe-next">Suivant →</button></div>
+</div>
+
+<div class="ix grid">
+  <div class="ix-head">Où ça tourne ?</div>
+  <div class="gr" data-a="0"><span class="t">Capture de l'image et compression JPEG</span><button>Voiture</button><button>Téléphone</button></div>
+  <div class="gr" data-a="1"><span class="t">Reconnaissance du sol</span><button>Voiture</button><button>Téléphone</button></div>
+  <div class="gr" data-a="1"><span class="t">Effets glitch / vague / vitesse</span><button>Voiture</button><button>Téléphone</button></div>
+  <div class="gr" data-a="1"><span class="t">Score et record</span><button>Voiture</button><button>Téléphone</button></div>
+  <div class="fb">Seule la capture reste sur la voiture. Le reste est en JavaScript dans le navigateur, donc identique sur téléphone et PC.</div>
+</div>
+
+<!-- ======================================================= 5 -->
+<h2 id="s5">5. Reconnaître le sol sans IA</h2>
+<p class="goal"><strong>But :</strong> comprendre comment l'app sait où poser les objets.</p>
+
+<div class="diagram">
+  <div class="blk">Graine<br><small>bas de l'image = sol</small></div><span class="arrow">→</span>
+  <div class="blk">Modèle couleur + texture<br><small>appris en continu</small></div><span class="arrow">→</span>
+  <div class="blk">Chaque case : sol ?<br><small>grille 80×60</small></div><span class="arrow">→</span>
+  <div class="blk">Lissage + relié à la voiture<br><small>stable</small></div>
+</div>
+<p>Idée clé : ce qui est juste devant la voiture est presque toujours du sol. L'app apprend sa couleur et sa texture, puis cherche le reste de l'image qui lui ressemble. La luminosité compte peu (les ombres ne cassent pas tout). Rien n'est accepté au-dessus de l'<span class="vt voc" tabindex="0" data-t="horizon">horizon<span class="vtip">ligne de l'image où un sol plat infini disparaîtrait ; calculée avec la hauteur et l'inclinaison de la caméra</span></span>.</p>
+
+<div class="ix">
+  <div class="ix-head">Simulateur : sol plat et perspective</div>
+  <p class="ix-q">Change la hauteur et l'inclinaison de la caméra : où tombe un objet à 1 m ?</p>
+  <div class="lab">
+    <label>Hauteur <input type="range" id="g-h" min="3" max="25" value="9"> <span id="g-hv"></span></label>
+    <label>Inclinaison <input type="range" id="g-p" min="0" max="40" value="14"> <span id="g-pv"></span></label>
+  </div>
+  <svg id="g-svg" viewBox="0 0 320 240" width="480" style="background:#0b0d11;border:1px solid var(--line);border-radius:8px"></svg>
+  <div class="out" id="g-out"></div>
+</div>
+
+<p>Le même modèle sert à l'<span class="vt voc" tabindex="0" data-t="odométrie visuelle">odométrie visuelle<span class="vtip">estimer le déplacement de la voiture en suivant des petits morceaux du sol d'une image à l'autre</span></span> : l'app suit une douzaine de petits carrés de sol et en déduit l'avance et la rotation. La voiture ne glisse pas de côté : elle tourne autour de son essieu arrière, et le calcul l'impose.</p>
+
+<div class="ix mcq">
+  <div class="ix-head">Question</div>
+  <p class="ix-q">La caméra est fixée un peu tournée vers la droite. Que se passe-t-il en ligne droite ?</p>
+  <button class="opt">Rien, l'app s'en moque</button>
+  <button class="opt" data-ok>Les objets dérivent comme si la voiture tournait : il faut régler le « lacet du support »</button>
+  <button class="opt">L'image est à l'envers</button>
+  <div class="fb">Le sol semble glisser en biais, ce qui ressemble à un virage. Le menu Réglages a un champ « Lacet du support » pour corriger (valeur gardée d'une partie à l'autre).</div>
+</div>
+
+<!-- ======================================================= 6 -->
+<h2 id="s6">6. Le jeu, les animations, les effets</h2>
+<p class="goal"><strong>But :</strong> savoir ce qu'on voit à l'écran et comment ajouter une animation.</p>
+
+<div class="diagram">
+  <div class="blk">Titre</div><span class="arrow">→</span><div class="blk">Feux 3-2-1</div><span class="arrow">→</span><div class="blk">Course 90 s</div><span class="arrow">→</span><div class="blk">Arrivée + record</div>
+</div>
+
+<table>
+  <tr><th>Objet</th><th>Effet au contact</th><th>Points</th></tr>
+  <tr><td>Pièce</td><td>combo si ramassées vite (jusqu'à x5)</td><td class="mono">+10</td></tr>
+  <tr><td>Boîte « ? »</td><td>roulette → turbo, bouclier ou mega x2</td><td class="mono">+2</td></tr>
+  <tr><td>Piège</td><td>effet vague (étourdi)</td><td class="mono">−20</td></tr>
+  <tr><td>Bogue</td><td>effet glitch</td><td class="mono">−10</td></tr>
+  <tr><td>Plaque turbo (à plat)</td><td>effet vitesse</td><td class="mono">+5</td></tr>
+</table>
+
+<div class="ix">
+  <div class="ix-head">Essaie les 3 effets</div>
+  <p class="ix-q">Survole chaque effet pour voir ce qu'il fait à l'image.</p>
+  <div class="lab">
+    <span class="seg" id="fx-seg"><button data-v="glitch" class="on">Glitch</button><button data-v="wave">Vague</button><button data-v="speed">Vitesse</button></span>
+  </div>
+  <svg id="fx-svg" viewBox="0 0 320 160" width="480" style="background:#0b0d11;border:1px solid var(--line);border-radius:8px"></svg>
+  <div class="out" id="fx-out"></div>
+</div>
+
+<div class="box key"><strong>Ajouter une animation (tes PNG)</strong>
+1. mettre 3-4 PNG dans <code>app/sprites/coin/</code> → 2. retirer le <code>_</code> devant <code>"_coin"</code> dans <code>app/sprites/manifest.json</code> → 3. c'est tout. Un nouvel objet : une ligne dans <code>app/js/game/SpawnTable.js</code>. Sans PNG, un dessin de test provisoire s'affiche.</div>
+
+<div class="ix mcq">
+  <div class="ix-head">Question</div>
+  <p class="ix-q">Tu veux une nouvelle pièce rare, en or, qui vaut 50 points. Que touches-tu ?</p>
+  <button class="opt">Le firmware de l'ESP32</button>
+  <button class="opt" data-ok>Une ligne dans SpawnTable.js + ses PNG + le manifest</button>
+  <button class="opt">GameManager.js en entier</button>
+  <div class="fb">Le catalogue des objets est séparé de la logique. Le firmware ne connaît rien au jeu.</div>
+</div>
+
+<!-- ======================================================= 7 -->
+<h2 id="s7">7. Où est quoi dans le code</h2>
+<p class="goal"><strong>But :</strong> retrouver vite le bon fichier.</p>
+<div class="two">
+<div class="tree" id="tree"></div>
+<div class="detail" id="tree-d">Touche un fichier.</div>
+</div>
+<div class="box tip"><strong>Une seule règle</strong>Tous les réglages sont dans <code>app/js/config.js</code> (jeu, vision, effets) et <code>firmware/include/Config.h</code> (Wi-Fi, caméra). On ne cherche jamais un nombre magique ailleurs.</div>
+
+<div class="ix grid">
+  <div class="ix-head">Dans quel fichier ?</div>
+  <div class="gr" data-a="0"><span class="t">Changer le nom du réseau Wi-Fi</span><button>Config.h</button><button>config.js</button></div>
+  <div class="gr" data-a="1"><span class="t">Course de 2 minutes au lieu de 90 s</span><button>Config.h</button><button>config.js</button></div>
+  <div class="gr" data-a="1"><span class="t">Effet vague plus fort</span><button>Config.h</button><button>config.js</button></div>
+  <div class="fb">Le firmware : réseau et caméra. La web app : tout le reste.</div>
+</div>
+
+<!-- ======================================================= 8 -->
+<h2 id="s8">8. Où en est le projet</h2>
+<p class="goal"><strong>But :</strong> savoir ce qui marche, ce qui est vérifié, ce qui reste.</p>
+<table>
+  <tr><th>Partie</th><th>État</th><th>Comment c'est vérifié</th></tr>
+  <tr><td>Firmware vidéo (ESP32)</td><td><span class="pill ok">compile</span></td><td>PlatformIO : RAM 16 %, flash 13 % ; pas encore testé sur la carte</td></tr>
+  <tr><td>Web app servie par l'ESP32</td><td><span class="pill ok">compile</span></td><td>image LittleFS générée (173 Ko)</td></tr>
+  <tr><td>Détection du sol</td><td><span class="pill ok">testée en démo</span></td><td>sol synthétique : 71 % de l'image, tapis exclu, 2,3 ms par image</td></tr>
+  <tr><td>Odométrie visuelle</td><td><span class="pill wip">testée en démo</span></td><td>distance à environ 90 %, virages suivis ; à valider sur un vrai sol</td></tr>
+  <tr><td>Jeu complet + HUD</td><td><span class="pill ok">testé en démo</span></td><td>course simulée : 18 pièces, pièges, arrivée, record</td></tr>
+  <tr><td>3 effets WebGL</td><td><span class="pill ok">testés</span></td><td>affichés et combinés dans le navigateur, aucune erreur</td></tr>
+  <tr><td>Pilotage de la voiture</td><td><span class="pill todo">à faire</span></td><td>branche controle</td></tr>
+  <tr><td>Images du jeu (PNG)</td><td><span class="pill todo">à dessiner</span></td><td>dessins de test en attendant</td></tr>
+</table>
+<h3>Journal</h3>
+<ul>
+  <li><strong>2026-12-10</strong> : création du projet, plan, README.</li>
+  <li><strong>2026-12-18</strong> : version « tout sur l'ESP32 » écrite (gardée dans l'historique Git), puis remplacée par la version « jeu sur le téléphone » pour la latence. PlatformIO installé, firmware compilé, web app testée avec une source de démonstration.</li>
+</ul>
+
+<!-- ======================================================= 9 -->
+<h2 id="s9">9. Prochaines étapes</h2>
+<p class="goal"><strong>But :</strong> la liste à cocher (gardée dans ce navigateur).</p>
+<ul class="check" id="todo">
+  <li><input type="checkbox" id="t1"><label for="t1">Téléverser le firmware et l'app (Upload + Upload Filesystem Image)</label></li>
+  <li><input type="checkbox" id="t2"><label for="t2">Se connecter au Wi-Fi KartCam, ouvrir 192.168.4.1, noter le ping et les images par seconde</label></li>
+  <li><input type="checkbox" id="t3"><label for="t3">Fixer la caméra, mesurer hauteur et inclinaison, régler la calibration</label></li>
+  <li><input type="checkbox" id="t4"><label for="t4">Vérifier la vue « SOL » sur le vrai plancher</label></li>
+  <li><input type="checkbox" id="t5"><label for="t5">Dessiner les PNG (pièce, boîte, piège, bogue, plaque turbo)</label></li>
+  <li><input type="checkbox" id="t6"><label for="t6">Volet 2 : pilotage (ESC + servo, failsafe roues en l'air)</label></li>
+  <li><input type="checkbox" id="t7"><label for="t7">Volet 4 : le provocateur qui déclenche les effets</label></li>
+</ul>
+
+<!-- ======================================================= lexique -->
+<h2 id="lexique">Lexique</h2>
+<table class="lexique">
+  <tr><td>ESP32-S3</td><td>microcontrôleur Wi-Fi d'Espressif (2 cœurs, 240 MHz) qui pilote la caméra</td></tr>
+  <tr><td>OV5640</td><td>capteur d'image d'OmniVision, compresse lui-même en JPEG</td></tr>
+  <tr><td>JPEG</td><td>Joint Photographic Experts Group : format d'image compressé avec perte</td></tr>
+  <tr><td>PSRAM</td><td>Pseudo-Static RAM : mémoire vive supplémentaire (8 Mo) pour stocker les images</td></tr>
+  <tr><td>BLE</td><td>Bluetooth Low Energy : Bluetooth basse consommation, faible débit</td></tr>
+  <tr><td>TCP_NODELAY</td><td>option réseau : envoyer chaque paquet sans attendre</td></tr>
+  <tr><td>WebGL</td><td>Web Graphics Library : accès à la carte graphique depuis le navigateur</td></tr>
+  <tr><td>HUD</td><td>Heads-Up Display : l'interface par-dessus l'image (score, chrono, compteur)</td></tr>
+  <tr><td>RA</td><td>réalité augmentée : objets virtuels mélangés à la vraie image</td></tr>
+  <tr><td>LittleFS</td><td>petit système de fichiers dans la mémoire flash de l'ESP32, qui contient la web app</td></tr>
+</table>
+<table class="lexique voc">
+  <tr><td>point d'accès</td><td>l'ESP32 crée son propre réseau Wi-Fi, sans Internet</td></tr>
+  <tr><td>WebSocket</td><td>connexion permanente navigateur ⇄ ESP32 dans les deux sens</td></tr>
+  <tr><td>latence</td><td>retard entre ce qui se passe et ce qu'on voit à l'écran</td></tr>
+  <tr><td>horizon</td><td>ligne de l'image où un sol plat disparaîtrait</td></tr>
+  <tr><td>odométrie visuelle</td><td>estimer son déplacement en suivant le sol dans l'image</td></tr>
+  <tr><td>billboard / décalque</td><td>objet debout face à la caméra / image posée à plat sur le sol</td></tr>
+  <tr><td>shader</td><td>petit programme exécuté par la carte graphique pour chaque pixel</td></tr>
+</table>
+<div id="vtbox"></div>
+</main>
+
+<script>
+(function () {
+  // ---------------- choix multiples et grilles ----------------
+  document.querySelectorAll('.ix.mcq').forEach((ix) => {
+    ix.querySelectorAll('.opt').forEach((b) => b.addEventListener('click', () => {
+      if (ix.classList.contains('done')) return;
+      b.classList.add(b.hasAttribute('data-ok') ? 'ok' : 'no');
+      if (b.hasAttribute('data-ok')) { ix.classList.add('done'); ix.querySelectorAll('.opt[data-ok]').forEach((o) => o.classList.add('ok')); }
+    }));
+  });
+  document.querySelectorAll('.ix.grid').forEach((ix) => {
+    const rows = [...ix.querySelectorAll('.gr')];
+    rows.forEach((r) => r.querySelectorAll('button').forEach((b, i) => b.addEventListener('click', () => {
+      r.querySelectorAll('button').forEach((x) => x.classList.remove('ok', 'no'));
+      b.classList.add(i === Number(r.dataset.a) ? 'ok' : 'no');
+      if (rows.every((x) => x.querySelector('.ok'))) ix.classList.add('done');
+    })));
+  });
+  window.resetAll = () => document.querySelectorAll('.ix').forEach((ix) => {
+    ix.classList.remove('done'); ix.querySelectorAll('.ok,.no').forEach((e) => e.classList.remove('ok', 'no'));
+  });
+
+  // ---------------- schéma section 1 ----------------
+  const D = {
+    cam: '<b>Caméra OV5640</b> : capture 25 à 30 images par seconde et les compresse elle-même en JPEG (aucun calcul pour l\'ESP32).',
+    esp: '<b>ESP32-S3</b> : crée le Wi-Fi « KartCam », sert la web app (stockée en LittleFS), envoie chaque image dès qu\'elle est prête. Plus tard : pilote le moteur et la direction.',
+    air: '<b>Wi-Fi direct + WebSocket</b> : une connexion permanente. Images vers le téléphone, commandes (et bientôt le pilotage) vers la voiture.',
+    tel: '<b>Navigateur</b> : décode l\'image, reconnaît le sol, estime le mouvement, fait tourner le jeu. Même code sur téléphone et PC.',
+    ecran: '<b>Écran</b> : vidéo + objets posés sur le sol + effets (carte graphique) + interface de jeu.',
+  };
+  document.querySelectorAll('.blk[data-d]').forEach((b) => b.addEventListener('click', () => {
+    document.querySelectorAll('.blk[data-d]').forEach((x) => x.classList.remove('on')); b.classList.add('on');
+    document.getElementById('d-detail').innerHTML = D[b.dataset.d];
+  }));
+
+  // ---------------- simulateur de latence ----------------
+  const RES = [[320, 240, 9], [480, 320, 15], [640, 480, 26], [800, 600, 38]];   // largeur, hauteur, Ko JPEG q12 (approx.)
+  let mode = 'B';
+  function sim() {
+    const r = Number(document.getElementById('sim-res').value), [w, h, kb] = RES[r], px = (w * h) / 76800;
+    const parts = [['capture', 33, '#9aa4b2']];
+    if (mode === 'A') {
+      parts.push(['vision ESP32', 8 * px, '#d2a8ff'], ['dessin + effets ESP32', 12 * px, '#d2a8ff'], ['JPEG logiciel', 22 * px, '#ff8b80']);
+    }
+    const kbA = mode === 'A' ? kb * 1.1 : kb;
+    parts.push(['Wi-Fi', (kbA * 8) / 12, '#6cb6ff'], ['décodage', 2 + 2 * px, '#7ee787']);
+    if (mode === 'B') parts.push(['vision + jeu', 4, '#7ee787']);
+    parts.push(['affichage', 12, '#f2cc60']);
+    const total = parts.reduce((s, p) => s + p[1], 0);
+    const espMs = mode === 'A' ? 42 * px : 3;
+    const fps = Math.min(30, 1000 / Math.max(espMs, (kbA * 8) / 12));
+    document.getElementById('sim-bar').innerHTML = parts.map((p) => `<div style="width:${(100 * p[1]) / total}%;background:${p[2]}" title="${p[0]}">${p[1] > total * 0.09 ? p[0] : ''}</div>`).join('');
+    const warn = mode === 'A' && r > 0 ? ' <span class="r">(trop lourd pour l\'ESP32 au-delà de 320×240)</span>' : '';
+    document.getElementById('sim-out').innerHTML =
+      `Latence estimée : <b>${total.toFixed(0)} ms</b>${warn}<br>Images par seconde max : <span class="${fps >= 20 ? 'g' : 'w'}">${fps.toFixed(0)} i/s</span><br>` +
+      parts.map((p) => `${p[0]} ${p[1].toFixed(0)} ms`).join(' · ');
+  }
+  document.querySelectorAll('#sim-mode button').forEach((b) => b.addEventListener('click', () => {
+    document.querySelectorAll('#sim-mode button').forEach((x) => x.classList.remove('on')); b.classList.add('on'); mode = b.dataset.v; sim();
+  }));
+  document.getElementById('sim-res').addEventListener('change', sim);
+  sim();
+
+  // ---------------- pipeline pas à pas ----------------
+  const P = [
+    ['Capture', 'La caméra prend l\'image et la compresse en JPEG (environ 25 Ko en 640×480).', 'voiture'],
+    ['Envoi', 'L\'ESP32 ajoute un petit en-tête (numéro, heure, taille) et l\'envoie par le WebSocket. Il libère l\'image tout de suite.', 'voiture'],
+    ['Décodage', 'Le navigateur décode le JPEG avec le matériel du téléphone. S\'il est en retard, il saute les images intermédiaires.', 'téléphone'],
+    ['Réduction', 'Une copie réduite à 160×120 sert à toute la vision : c\'est 16 fois moins de pixels à analyser.', 'téléphone'],
+    ['Sol', 'Grille 80×60 : chaque case est-elle du sol ? Puis les limites du sol, colonne par colonne.', 'téléphone'],
+    ['Mouvement', 'Une douzaine de petits carrés de sol sont suivis : on en déduit l\'avance et la rotation de la voiture.', 'téléphone'],
+    ['Jeu', 'Les objets reculent avec le mouvement, de nouveaux apparaissent sur le sol, ceux qui touchent la voiture sont ramassés.', 'téléphone'],
+    ['Dessin', 'Vidéo + objets à la bonne taille selon la distance, avec ombre, puis effets sur la carte graphique, puis l\'interface.', 'téléphone'],
+  ];
+  let pi = 0;
+  function pipe() {
+    const [t, d, w] = P[pi];
+    document.getElementById('pipe-step').innerHTML = `<b>${pi + 1}. ${t}</b> <span class="pill">${w}</span><br>${d}`;
+    document.getElementById('pipe-n').textContent = `${pi + 1} / ${P.length}`;
+  }
+  document.getElementById('pipe-prev').onclick = () => { pi = (pi + P.length - 1) % P.length; pipe(); };
+  document.getElementById('pipe-next').onclick = () => { pi = (pi + 1) % P.length; pipe(); };
+  pipe();
+
+  // ---------------- simulateur sol plat ----------------
+  function ground() {
+    const H = Number(document.getElementById('g-h').value) / 100, pitch = (Number(document.getElementById('g-p').value) * Math.PI) / 180;
+    document.getElementById('g-hv').textContent = (H * 100).toFixed(0) + ' cm';
+    document.getElementById('g-pv').textContent = (pitch * 180 / Math.PI).toFixed(0) + '°';
+    const W = 320, Hh = 240, cx = 160, cy = 120, f = cx / Math.tan((33 * Math.PI) / 180), sp = Math.sin(pitch), cp = Math.cos(pitch);
+    const proj = (x, z) => { const zc = H * sp + z * cp; if (zc < 0.02) return null; const yc = H * cp - z * sp; return [cx + (f * x) / zc, cy + (f * yc) / zc]; };
+    const hz = cy - f * Math.tan(pitch);
+    let s = `<rect x="0" y="0" width="${W}" height="${Math.max(0, hz)}" fill="#1a1f2b"/>`;
+    s += `<line x1="0" y1="${hz}" x2="${W}" y2="${hz}" stroke="#ff50c8" stroke-dasharray="4 4"/>`;
+    for (let z = 0.25; z <= 4; z += 0.25) { const a = proj(-2, z), b = proj(2, z); if (a && b) s += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#2c323d"/>`; }
+    for (let x = -1; x <= 1.001; x += 0.25) { const a = proj(x, 0.05), b = proj(x, 6); if (a && b) s += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#2c323d"/>`; }
+    const o = proj(0, 1), sz = o ? (0.07 * f) / (H * sp + cp) : 0;
+    if (o && o[1] < Hh) s += `<circle cx="${o[0]}" cy="${o[1] - sz / 2}" r="${sz / 2}" fill="#ffdc00" stroke="#140c28" stroke-width="2"/><text x="${o[0] + sz}" y="${o[1]}">1 m</text>`;
+    let near = null; for (let z = 0.01; z < 3; z += 0.005) { const p = proj(0, z); if (p && p[1] <= Hh) { near = z; break; } }
+    s += `<text x="6" y="${Math.max(14, hz - 4)}" style="fill:#ff50c8">horizon</text>`;
+    document.getElementById('g-svg').innerHTML = s;
+    document.getElementById('g-out').innerHTML = `Le sol devient visible à <b>${near ? (near * 100).toFixed(0) + ' cm' : '—'}</b> devant la caméra · horizon à <b>${((hz / Hh) * 100).toFixed(0)} %</b> de la hauteur de l'image<br>Pièce de 7 cm à 1 m : <b>${(sz * 2).toFixed(0)} px</b> de haut en 640×480`;
+  }
+  ['g-h', 'g-p'].forEach((id) => document.getElementById(id).addEventListener('input', ground));
+  ground();
+
+  // ---------------- aperçu des effets ----------------
+  const FX = {
+    glitch: 'Bandes décalées, couleurs séparées, blocs corrompus. Déclenché par un bogue. Re-tiré au hasard toutes les 40-140 ms.',
+    wave: 'Ondes depuis le centre, tourbillon, double vision, étoiles qui tournent. Déclenché par un piège.',
+    speed: 'Centre grossi (fisheye), flou sur les bords, lignes de vitesse. Suit la vitesse et les turbos.',
+  };
+  let fxm = 'glitch', fxt = 0;
+  function fxDraw() {
+    fxt += 1; let s = '';
+    for (let i = 0; i < 10; ++i) {
+      const y = 10 + i * 14;
+      let dx = 0, col = '#3b2f24';
+      if (fxm === 'glitch') { dx = Math.sin(i * 7.1 + Math.floor(fxt / 6) * 3.3) > 0.5 ? 18 * Math.sin(i + fxt) : 0; col = dx ? (i % 2 ? '#00dcff' : '#ff50c8') : '#3b2f24'; }
+      for (let k = 0; k < 9; ++k) {
+        let x = 10 + k * 34 + dx, yy = y;
+        if (fxm === 'wave') { const r = Math.hypot(x - 160, y - 75); yy += 4 * Math.sin(r / 9 - fxt / 6); x += 4 * Math.cos(r / 11 - fxt / 7); }
+        if (fxm === 'speed') { const vx = x - 160, vy = y - 75, rr = Math.hypot(vx, vy) / 180, kk = 1 - 0.35 * (1 - rr * rr); x = 160 + vx / kk; yy = 75 + vy / kk; }
+        s += `<rect x="${x}" y="${yy}" width="28" height="10" fill="${col}" stroke="#5a4636"/>`;
+      }
+    }
+    if (fxm === 'speed') for (let i = 0; i < 12; ++i) { const a = i * 0.52 + fxt / 40, r0 = 70 + ((fxt * 3 + i * 37) % 60); s += `<line x1="${160 + Math.cos(a) * r0}" y1="${75 + Math.sin(a) * r0 * 0.6}" x2="${160 + Math.cos(a) * (r0 + 30)}" y2="${75 + Math.sin(a) * (r0 + 30) * 0.6}" stroke="#fff" stroke-width="2"/>`; }
+    if (fxm === 'wave') for (let i = 0; i < 5; ++i) { const a = fxt / 20 + i * 1.256; s += `<circle cx="${160 + Math.cos(a) * 60}" cy="${22 + Math.sin(a) * 8}" r="5" fill="${i % 2 ? '#ffdc00' : '#fff'}" stroke="#140c28" stroke-width="1.5"/>`; }
+    if (fxm === 'glitch') s += `<rect x="${(fxt * 37) % 280}" y="${(fxt * 13) % 140}" width="30" height="12" fill="#3cdc3c" opacity=".7"/>`;
+    document.getElementById('fx-svg').innerHTML = s;
+  }
+  document.querySelectorAll('#fx-seg button').forEach((b) => {
+    const pick = () => { document.querySelectorAll('#fx-seg button').forEach((x) => x.classList.remove('on')); b.classList.add('on'); fxm = b.dataset.v; document.getElementById('fx-out').textContent = FX[fxm]; };
+    b.addEventListener('mouseenter', pick); b.addEventListener('click', pick);
+  });
+  document.getElementById('fx-out').textContent = FX.glitch;
+  setInterval(fxDraw, 50);
+
+  // ---------------- arborescence ----------------
+  const T = [
+    ['d', 'firmware/', ''], ['f', '  include/Config.h', 'Nom et mot de passe du Wi-Fi, canal, taille et qualité de l\'image par défaut, carte SD.'],
+    ['f', '  include/BoardPins.h', 'Brochage de la caméra et de la carte SD (à vérifier sur ta carte).'],
+    ['f', '  src/main.cpp', 'Démarrage : stockage → caméra → Wi-Fi → envoi vidéo → serveur web.'],
+    ['f', '  src/camera/CameraManager', 'Réglages du capteur OV5640, changement de taille et de qualité en direct.'],
+    ['f', '  src/net/VideoStreamer', 'Envoie chaque image par le WebSocket, répond aux commandes (ping, cam, info).'],
+    ['f', '  src/net/WebServer', 'Sert la web app depuis LittleFS (ou les images depuis la carte SD).'],
+    ['f', '  src/net/Protocol.h', 'Format de l\'en-tête des images et liste des commandes texte.'],
+    ['d', 'app/', ''], ['f', '  js/config.js', 'TOUS les réglages de la web app.'],
+    ['f', '  js/main.js', 'Le chef d\'orchestre : source → vision → jeu → dessin.'],
+    ['f', '  js/net/', 'Connection.js (WebSocket ESP32) et Sources.js (ESP32, webcam, démo).'],
+    ['f', '  js/vision/', 'CameraModel (perspective), GroundDetection (sol), VisualOdometry (mouvement).'],
+    ['f', '  js/sprites/', 'GifManager (charge tes PNG) et SpriteRenderer (les pose sur le sol).'],
+    ['f', '  js/game/', 'SpawnTable (catalogue des objets), RandomSpawner (où), GameManager (règles).'],
+    ['f', '  js/effects/', 'EffectManager + GlitchEffect, WaveEffect, SpeedEffect (shaders WebGL).'],
+    ['f', '  js/ui/', 'GameUI (interface arcade) et Controls (boutons tactiles et clavier).'],
+    ['f', '  sprites/manifest.json', 'La liste de tes animations PNG.'],
+    ['d', 'docs/', ''], ['f', '  presentation-projet.html', 'Ce document.'],
+  ];
+  const tree = document.getElementById('tree');
+  T.forEach(([k, n, d]) => {
+    const e = document.createElement('div');
+    if (k === 'd') { e.className = 'd'; e.textContent = n; }
+    else { const s = document.createElement('span'); s.className = 'f'; s.textContent = n; s.onclick = () => { tree.querySelectorAll('.f').forEach((x) => x.classList.remove('on')); s.classList.add('on'); document.getElementById('tree-d').innerHTML = `<b>${n.trim()}</b><br>${d}`; }; e.appendChild(s); }
+    tree.appendChild(e);
+  });
+
+  // ---------------- liste à cocher persistante ----------------
+  const KEY = 'kartcam-presentation-todo';
+  const st = JSON.parse(localStorage.getItem(KEY) || '{}');
+  document.querySelectorAll('#todo input').forEach((c) => {
+    c.checked = !!st[c.id]; c.closest('li').classList.toggle('done', c.checked);
+    c.addEventListener('change', () => { st[c.id] = c.checked; localStorage.setItem(KEY, JSON.stringify(st)); c.closest('li').classList.toggle('done', c.checked); });
+  });
+
+  // ---------------- fil d'Ariane ----------------
+  const hs = [...document.querySelectorAll('main h2[id]')], cur = document.getElementById('cur');
+  function upd() { let t = ''; for (const x of hs) if (x.getBoundingClientRect().top < 90) t = x.textContent; cur.textContent = t ? '› ' + t : ''; }
+  addEventListener('scroll', upd, { passive: true }); upd();
+
+  // ---------------- infobulles ----------------
+  const box = document.getElementById('vtbox');
+  function show(el) {
+    const tip = el.querySelector('.vtip'); if (!tip) return;
+    box.className = el.classList.contains('voc') ? 'voc' : '';
+    box.innerHTML = `<b>${el.dataset.t}</b>${tip.innerHTML}`;
+    const r = el.getBoundingClientRect(), bw = Math.min(340, innerWidth - 16);
+    box.style.left = Math.max(8, Math.min(innerWidth - bw - 8, r.left + r.width / 2 - bw / 2)) + 'px';
+    box.style.top = (r.top > 140 ? r.top - box.offsetHeight - 10 : r.bottom + 10) + 'px';
+    requestAnimationFrame(() => { box.style.top = (r.top > box.offsetHeight + 20 ? r.top - box.offsetHeight - 10 : r.bottom + 10) + 'px'; box.classList.add('on'); });
+  }
+  document.addEventListener('mouseover', (e) => { const v = e.target.closest && e.target.closest('.vt'); if (v) show(v); else box.classList.remove('on'); });
+  document.addEventListener('focusin', (e) => { if (e.target.classList && e.target.classList.contains('vt')) show(e.target); });
+  document.addEventListener('focusout', () => box.classList.remove('on'));
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "name": "KartCam",
+  "short_name": "KartCam",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0f0a1a",
+  "theme_color": "#0f0a1a"
+}
