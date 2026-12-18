@@ -29,8 +29,13 @@ et, plus tard, des **pièces virtuelles à ramasser** sur le sol.
   - Étape 2 : images JPEG en **WebSocket binaire** (moins de mise en tampon que MJPEG HTTP,
     même canal que le contrôle possible). Mesurer la latence à chaque étape.
   - Option avancée si nécessaire : UDP + app native (le navigateur ne fait pas d'UDP brut).
-- **Overlay** : fait **sur le téléphone** (canvas HTML), PAS sur l'ESP32. L'ESP32 envoie
-  juste les images ; le téléphone dessine la vidéo puis les sprites par-dessus.
+- **Overlay** : ~~sur le téléphone~~ → **révisé le 2026-12-18 : tout est rendu SUR l'ESP32**
+  (demande de l'utilisateur). Pipeline : capture **RGB565** QVGA → détection du sol +
+  odométrie visuelle (cœur 0) → sprites + effets + HUD dessinés dans le tampon caméra
+  (cœur 1) → réencodage JPEG logiciel (`fmt2jpg_cb`, pas d'encodeur matériel sur le S3)
+  → MJPEG port 81. Code : `firmware/` (voir `firmware/README.md` pour la carte des modules).
+  Sprites = suites de PNG converties en `.spr` par `tools/png2spr.py` (pas de décodeur PNG
+  embarqué). Placeholders procéduraux si un `.spr` manque.
 - **App téléphone** : **web app (HTML/JS/Canvas)** servie par l'ESP32 lui-même (LittleFS)
   → on ouvre `http://192.168.4.1` dans le navigateur, rien à installer, marche Android/iPhone.
   Plein écran / PWA. Option future : Flutter si on a besoin d'UDP.
@@ -70,9 +75,17 @@ Fins de ligne normalisées en LF via `.gitattributes`. Toujours `git pull` en ar
 ## Points d'attention
 - Les cartes ESP32-S3-CAM utilisent beaucoup de GPIO pour la caméra → vérifier le
   brochage exact de la carte (modèle à confirmer) avant de choisir les broches PWM.
-- Le modèle exact de la carte, de la caméra et de la voiture (ESC/servo) n'est pas encore
-  connu → à noter ici dès qu'on le sait.
+- Carte : **ESP32-S3-WROOM N16R8** (16 Mo flash, 8 Mo PSRAM octale — l'utilisateur a écrit
+  « N16RB », supposé N16R8) + caméra **OV5640**, brochage type Freenove/ESP32-S3-EYE
+  (`firmware/include/BoardPins.h`, à vérifier). Module micro-SD en SPI prévu (SCK 14,
+  MISO 21, MOSI 47, CS 42). GPIO libres pour servo/ESC/IMU : 1, 2, 41, 48.
+  Voiture (ESC/servo) : modèle encore inconnu.
+- Ne pas mettre XCLK à 16 MHz : le pilote passerait en EDMA→PSRAM et on dessine dans les
+  tampons caméra (problème de cohérence de cache).
+- Le code n'a pas encore été compilé (pas de PlatformIO sur le PC Windows au 2026-12-18).
 - Sécurité : voiture rapide → failsafe testé roues en l'air avant tout essai au sol.
 
 ## Journal
 - 2026-12-10 : création du projet, notes initiales, plan d'organisation (docs/plan-projet.html), README.
+- 2026-12-18 : firmware AR complet écrit (sol, odométrie, sprites, jeu, 3 effets, HUD,
+  stream, API) + `tools/png2spr.py`. Non compilé, non testé sur la carte.

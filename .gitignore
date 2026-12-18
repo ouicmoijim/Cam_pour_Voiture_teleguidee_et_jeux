@@ -19,3 +19,6 @@ desktop.ini
 
 # Claude (local)
 .claude/settings.local.json
+
+# Dossier personnel de méthode (jamais sur ce dépôt)
+Mes_revisions-commun-methode/
